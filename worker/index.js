@@ -62,6 +62,18 @@ export default {
         `INSERT INTO subscribers (email, source, consent_at, country) VALUES (?, ?, datetime('now'), ?)
          ON CONFLICT(email) DO UPDATE SET unsubscribed_at = NULL`
       ).bind(email, source, request.cf?.country || null).run();
+      // Forward to beehiiv when the key is configured. D1 stays the record of consent either way.
+      if (env.BEEHIIV_API_KEY && env.BEEHIIV_PUBLICATION_ID) {
+        try {
+          const r = await fetch(`https://api.beehiiv.com/v2/publications/${env.BEEHIIV_PUBLICATION_ID}/subscriptions`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', authorization: `Bearer ${env.BEEHIIV_API_KEY}` },
+            body: JSON.stringify({ email, reactivate_existing: false, send_welcome_email: false, utm_source: 'website', utm_medium: 'signup', utm_campaign: source, referring_site: 'thecheeseandwineco.com' }),
+          });
+          if (r.ok) await env.DB.prepare(`UPDATE subscribers SET synced_at = datetime('now') WHERE email = ?`).bind(email).run();
+          else console.log('beehiiv sync failed', r.status, (await r.text()).slice(0, 300));
+        } catch (e) { console.log('beehiiv sync error', String(e)); }
+      }
       return json({ ok: true });
     }
 

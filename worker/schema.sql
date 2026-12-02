@@ -4,7 +4,8 @@ CREATE TABLE IF NOT EXISTS subscribers (
   source TEXT,
   consent_at TEXT NOT NULL,
   country TEXT,
-  unsubscribed_at TEXT
+  unsubscribed_at TEXT,
+  synced_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS votes (

@@ -12,5 +12,7 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "tcwc", "database_id": "ac47d000-c475-4a9f-a857-fed129a2d161" }
   ],
+  "vars": { "BEEHIIV_PUBLICATION_ID": "pub_f5706dd5-b2e2-40c3-8f80-c29e7a02ea4c" },
+  "vars": { "BEEHIIV_PUBLICATION_ID": "pub_f5706dd5-b2e2-40c3-8f80-c29e7a02ea4c" },
   "observability": { "enabled": true }
 }
