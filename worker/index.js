@@ -3,6 +3,7 @@
 //   POST /api/subscribe  { email, consent, source }
 //   POST /api/vote       { slug, vote: 'love' | 'fine' | 'swap' }
 //   GET  /api/scores[?slug=]
+//   POST /api/board      { email, consent, board: { title, cheeses, wines, extras } } -> beehiiv "Email me my board" automation
 // Schema: see worker/schema.sql.
 
 const VOTES = ['love', 'fine', 'swap'];
@@ -19,10 +20,10 @@ async function hashIp(request, env) {
   return [...new Uint8Array(buf)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function readJson(request) {
+async function readJson(request, max = 2000) {
   if (!(request.headers.get('content-type') || '').includes('application/json')) return null;
   const text = await request.text();
-  if (text.length > 2000) return null;
+  if (text.length > max) return null;
   try { return JSON.parse(text); } catch { return null; }
 }
 
@@ -30,6 +31,20 @@ function sameOrigin(request) {
   const origin = request.headers.get('origin');
   if (!origin) return true;
   return new URL(origin).host === new URL(request.url).host;
+}
+
+const clean = (v, max) => String(v || '').replace(/[\u0000-\u001f<>{}]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+async function beehiiv(env, path, method, body) {
+  const r = await fetch(`https://api.beehiiv.com/v2/publications/${env.BEEHIIV_PUBLICATION_ID}${path}`, {
+    method,
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${env.BEEHIIV_API_KEY}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await r.text();
+  let data = null; try { data = JSON.parse(text); } catch {}
+  if (!r.ok) console.log('beehiiv', method, path.split('/')[1], r.status, text.slice(0, 300));
+  return { ok: r.ok, status: r.status, data };
 }
 
 async function scores(env, slug) {
@@ -75,6 +90,54 @@ export default {
         } catch (e) { console.log('beehiiv sync error', String(e)); }
       }
       return json({ ok: true });
+    }
+
+    if (pathname === '/api/board' && request.method === 'POST') {
+      if (!sameOrigin(request)) return json({ error: 'Not allowed.' }, 403);
+      const body = await readJson(request, 4000);
+      const email = String(body?.email || '').trim().toLowerCase();
+      if (!EMAIL.test(email)) return json({ error: 'That email address doesn’t look right.' }, 400);
+      if (body?.consent !== true) return json({ error: 'Please tick the box to confirm.' }, 400);
+      const b = body?.board || {};
+      const board = { title: clean(b.title, 120), cheeses: clean(b.cheeses, 700), wines: clean(b.wines, 700), extras: clean(b.extras, 400) };
+      if (!board.cheeses || !board.wines) return json({ error: 'Build a board first.' }, 400);
+      if (!env.BEEHIIV_API_KEY || !env.BEEHIIV_BOARD_AUTOMATION_ID) return json({ error: 'Email isn’t switched on yet. Copy or print your board for now.' }, 503);
+      // Simple limits: 3 boards per address and 10 per connection each day.
+      const ipHash = await hashIp(request, env);
+      const { results: recent } = await env.DB.prepare(
+        `SELECT SUM(email = ?) AS by_email, SUM(voter = ?) AS by_ip FROM board_sends WHERE created_at > datetime('now', '-1 day')`
+      ).bind(email, ipHash).all();
+      if ((recent[0]?.by_email || 0) >= 3 || (recent[0]?.by_ip || 0) >= 10) return json({ error: 'That’s a lot of boards today. Try again tomorrow.' }, 429);
+      await env.DB.prepare(
+        `INSERT INTO subscribers (email, source, consent_at, country) VALUES (?, 'board-email', datetime('now'), ?)
+         ON CONFLICT(email) DO UPDATE SET unsubscribed_at = NULL`
+      ).bind(email, request.cf?.country || null).run();
+      const custom_fields = [
+        { name: 'board_title', value: board.title || 'Your board' },
+        { name: 'board_cheeses', value: board.cheeses },
+        { name: 'board_wines', value: board.wines },
+        { name: 'board_extras', value: board.extras || 'Crackers and fresh fruit.' },
+      ];
+      try {
+        const created = await beehiiv(env, '/subscriptions', 'POST', {
+          email, reactivate_existing: false, send_welcome_email: false, custom_fields,
+          utm_source: 'website', utm_medium: 'board-builder', utm_campaign: 'email-my-board', referring_site: 'thecheeseandwineco.com',
+        });
+        if (!created.ok) return json({ error: 'We couldn’t send it just now. Copy or print your board instead.' }, 502);
+        await env.DB.prepare(`UPDATE subscribers SET synced_at = datetime('now') WHERE email = ?`).bind(email).run();
+        const id = created.data?.data?.id;
+        // An existing subscriber keeps their old fields on create, so update them explicitly.
+        if (id) await beehiiv(env, `/subscriptions/${id}`, 'PUT', { custom_fields });
+        const status = created.data?.data?.status;
+        if (status && !['active', 'validating', 'pending'].includes(status)) return json({ error: 'This address has unsubscribed from The Board, so we can’t email it. Copy or print your board instead.' }, 409);
+        const enrol = await beehiiv(env, `/automations/${env.BEEHIIV_BOARD_AUTOMATION_ID}/journeys`, 'POST', id ? { subscription_id: id } : { email });
+        if (!enrol.ok) return json({ error: 'We couldn’t send it just now. Copy or print your board instead.' }, 502);
+        await env.DB.prepare(`INSERT INTO board_sends (email, voter, created_at) VALUES (?, ?, datetime('now'))`).bind(email, ipHash).run();
+        return json({ ok: true });
+      } catch (e) {
+        console.log('board email error', String(e));
+        return json({ error: 'We couldn’t send it just now. Copy or print your board instead.' }, 502);
+      }
     }
 
     if (pathname === '/api/vote' && request.method === 'POST') {

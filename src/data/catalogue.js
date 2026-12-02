@@ -57,3 +57,9 @@ export const extras = {
   firm: ['crackers', 'walnuts or almonds', 'olives'],
   bold: ['honey or fig paste', 'dried figs or muscatels'],
 };
+
+// Christmas boards, by hemisphere. Extras join the usual ones; wines steer the pour.
+export const christmas = {
+  summer: { label: 'Christmas in summer', extras: ['cherries', 'fresh mango or stone fruit'], wines: ['sparkling', 'white-crisp', 'rose', 'white-rich', 'red-light', 'sweet'], tip: 'Keep the board in the shade and put it out in batches: soft cheeses sweat fast in the heat. A lighter red can take a short chill.' },
+  winter: { label: 'Christmas in winter', extras: ['dates', 'roasted chestnuts', 'glacé or dried fruit'], wines: ['fortified', 'red-bold', 'red-light', 'sweet', 'sparkling'], tip: 'Bring the cheeses up to room temperature slowly, away from the fire, and save the fortified wine for the blue at the end.' },
+};

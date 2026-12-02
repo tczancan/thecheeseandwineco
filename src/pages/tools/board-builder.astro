@@ -1,18 +1,18 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Signup from '../../components/Signup.astro';
-import { cheeses, wines, extras } from '../../data/catalogue.js';
+import { cheeses, wines, extras, christmas } from '../../data/catalogue.js';
 import { pairings } from '../../data/pairings.js';
 const data = {
-  cheeses, wines, extras,
+  cheeses, wines, extras, christmas,
   pairings: Object.fromEntries(pairings.map((p) => [p.slug, { wine: p.wine, cheese: p.cheese, tint: p.tint }])),
 };
 ---
-<Base title="Board Builder" description="Tell us who's coming and we'll build the board: three to five cheeses, how much of each, what to serve alongside and the wines to pour." tint="blush">
+<Base title="Board Builder" description="Tell us who's coming and we'll build the board, Christmas boards included: three to five cheeses, how much of each, what to serve alongside and the wines to pour." tint="blush">
   <div class="band"><div class="wrap" style="padding:56px 24px 40px">
     <p class="kicker">Tool · Board Builder</p>
     <h1>The perfect board, <em>and</em> what to pour.</h1>
-    <p style="max-width:40em;font-size:1.15rem">Answer four questions. You’ll get the cheeses, how much of each to buy, what goes beside them and the wines that match, all built on reader-rated pairings.</p>
+    <p style="max-width:40em;font-size:1.15rem">Answer a few quick questions, Christmas included, whichever side of the world you’re on. You’ll get the cheeses, how much of each to buy, what goes beside them and the wines that match, all built on reader-rated pairings.</p>
   </div></div>
 
   <section class="wrap section-sm">
@@ -39,6 +39,12 @@ const data = {
         <label class="pick"><input type="radio" name="lean" value="World" /> <span>The rest of the world</span></label>
       </fieldset>
       <fieldset>
+        <legend>Is it Christmas?</legend>
+        <label class="pick"><input type="radio" name="season" value="any" checked /> <span>Not this time</span></label>
+        <label class="pick"><input type="radio" name="season" value="summer" /> <span>Yes, and it’s summer here</span></label>
+        <label class="pick"><input type="radio" name="season" value="winter" /> <span>Yes, and it’s winter here</span></label>
+      </fieldset>
+      <fieldset>
         <legend>Leave out</legend>
         <label class="pick"><input type="checkbox" name="noblue" /> <span>Blue cheese</span></label>
         <label class="pick"><input type="checkbox" name="nogs" /> <span>Goat’s and sheep’s milk</span></label>
@@ -61,15 +67,26 @@ const data = {
         <div>
           <h3>To pour</h3>
           <div id="r-wines"></div>
+          <p class="small" id="r-tip" hidden></p>
           <p class="small">Serve water alongside, and enjoy responsibly.</p>
         </div>
       </div>
       <div class="result-actions">
         <button class="btn" type="button" id="copy">Copy shopping list</button>
+        <button class="btn btn-ghost" type="button" id="share">Share as a Story</button>
         <button class="btn btn-ghost" type="button" onclick="window.print()">Print</button>
         <a class="btn btn-ghost" href="/tools/find-your-match/">Find your match →</a>
       </div>
       <p class="small" id="copied" aria-live="polite"></p>
+      <form id="mail" class="mail-board" novalidate>
+        <h3>Email me my board</h3>
+        <div class="mail-row">
+          <input type="email" name="email" placeholder="Your email" aria-label="Your email" autocomplete="email" required />
+          <button class="btn" type="submit">Send it</button>
+        </div>
+        <label class="check"><input type="checkbox" name="consent" required /> <span>I’m of legal drinking age where I live (18+, or 21+ in the US). Send me this board, and sign me up to The Board, our weekly email. I can unsubscribe at any time. <a href="/privacy/">Privacy</a>.</span></label>
+        <p class="small" id="mail-msg" aria-live="polite"></p>
+      </form>
       <h3 style="margin-top:28px">Five rules we built it on</h3>
       <ol class="small" style="padding-left:1.2em">
         <li>Three textures: soft, firm and bold.</li>
@@ -84,6 +101,7 @@ const data = {
   <section class="wrap section"><Signup source="board-builder" heading="A new board idea every month" text="Get The Board for seasonal boards, new pairings and the readers’ favourite each month." /></section>
 
   <script type="application/json" id="bb-data" set:html={JSON.stringify(data)} />
+  <script is:inline src="/share-card.js"></script>
   <script is:inline>
     (function () {
       var D = JSON.parse(document.getElementById('bb-data').textContent);
@@ -100,7 +118,8 @@ const data = {
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         var per = Number(f.occ.value), mood = f.mood.value, lean = f.lean.value;
-        var noblue = f.noblue.checked, nogs = f.nogs.checked;
+        var noblue = f.noblue.checked, nogs = f.nogs.checked, season = f.season.value;
+        var X = D.christmas[season];
         var n = guests <= 8 ? 3 : guests <= 14 ? 4 : 5;
         var pool = D.cheeses.filter(function (c) {
           if (noblue && c.cat === 'blue') return false;
@@ -117,20 +136,32 @@ const data = {
           if (!cand.length) cand = pool.filter(function (c) { return !used[c.id]; });
           if (!cand.length) return;
           var pref = lean === 'Mix' ? flip[fi++ % 3] : lean;
-          var c = pick(cand, pref); used[c.id] = 1; chosen.push(c);
+          // A northern Christmas loves a Stilton: offer it for the blue slot unless the board leans Australian or Italian.
+          var stilton = season === 'winter' && role === 'bold' && (lean === 'Mix' || lean === 'World') && cand.find(function (c) { return c.id === 'stilton'; });
+          var c = stilton || pick(cand, pref); used[c.id] = 1; chosen.push(c);
         });
         var grams = Math.round((per * guests) / chosen.length / 10) * 10;
         // Wines: take each cheese's first wine style, keep the two most useful, distinct styles.
-        var tally = {};
-        chosen.forEach(function (c) { var w = c.wines[0]; tally[w] = (tally[w] || 0) + 1; });
-        var wineIds = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; }).slice(0, 2);
+        var tally = {}, wineIds;
+        if (!X) {
+          chosen.forEach(function (c) { var w = c.wines[0]; tally[w] = (tally[w] || 0) + 1; });
+          wineIds = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; }).slice(0, 2);
+        } else {
+          // Christmas: the season's styles first, scored by how many cheeses on the board they suit.
+          X.wines.forEach(function (id, i) { tally[id] = chosen.filter(function (c) { return c.wines.indexOf(id) >= 0; }).length * 10 - i; });
+          var hasBlue = chosen.some(function (c) { return c.cat === 'blue'; });
+          wineIds = season === 'summer'
+            ? ['sparkling'].concat(X.wines.filter(function (id) { return id !== 'sparkling'; }).sort(function (a, b) { return tally[b] - tally[a]; }).slice(0, 1))
+            : [hasBlue ? 'fortified' : 'sparkling'].concat(['red-bold', 'red-light'].sort(function (a, b) { return tally[b] - tally[a]; }).slice(0, 1));
+        }
         var wineLines = wineIds.map(function (id) {
           var w = D.wines.find(function (x) { return x.id === id; });
           var which = lean === 'Italy' ? w.it : lean === 'Australia' ? w.au : lean === 'World' ? w.world : 'Australia: ' + w.au + ' · Italy: ' + w.it + ' · Elsewhere: ' + w.world;
-          var forC = chosen.filter(function (c) { return c.wines[0] === id; }).map(function (c) { return c.name; }).join(' and ');
+          var forC = chosen.filter(function (c) { return X ? c.wines.indexOf(id) >= 0 : c.wines[0] === id; }).map(function (c) { return c.name; }).join(' and ');
           return { w: w, which: which, forC: forC };
         });
-        document.getElementById('r-kicker').textContent = 'Your board for ' + guests + ' · ' + (per === 100 ? 'the whole meal' : 'before dinner');
+        document.getElementById('r-kicker').textContent = (X ? 'Your Christmas board for ' : 'Your board for ') + guests + ' · ' + (X ? (season === 'summer' ? 'summer' : 'winter') + ' · ' : '') + (per === 100 ? 'the whole meal' : 'before dinner');
+        var tip = document.getElementById('r-tip'); tip.hidden = !X; tip.textContent = X ? X.tip : '';
         document.getElementById('r-title').textContent = chosen.length + ' cheeses, ' + (grams * chosen.length / 1000).toFixed(1).replace('.0', '') + ' kg in all';
         var ol = document.getElementById('r-cheeses'); ol.innerHTML = '';
         chosen.forEach(function (c) {
@@ -141,13 +172,13 @@ const data = {
           ol.appendChild(li);
         });
         var ex = {}; chosen.forEach(function (c) { (D.extras[c.role] || []).forEach(function (x) { ex[x] = 1; }); });
-        var exList = Object.keys(ex);
+        var exList = X ? X.extras.concat(Object.keys(ex).slice(0, 3)) : Object.keys(ex);
         document.getElementById('r-extras').textContent = exList.join(', ').replace(/^./, function (m) { return m.toUpperCase(); }) + '.';
         var wd = document.getElementById('r-wines'); wd.innerHTML = '';
         wineLines.forEach(function (l) {
           var d = document.createElement('div'); d.className = 'wine-pick';
           d.innerHTML = '<p class="kicker" style="margin:0">' + l.w.name + '</p><p style="margin:.2em 0"><strong>' + l.which + '</strong></p>' +
-            '<p class="small" style="margin:0">For the ' + l.forC + '. ' + l.w.note +
+            '<p class="small" style="margin:0">' + (l.forC ? 'For the ' + l.forC + '. ' : (l.w.id === 'sparkling' ? 'For the Christmas toast. ' : '')) + l.w.note +
             (l.w.pairing ? ' <a href="/pairing-index/' + l.w.pairing + '/">See the pairing →</a>' : '') + '</p>' +
             '<p class="small" style="margin:.4em 0 0"><a href="/tools/find-your-match/?wine=' + l.w.id + '">Award-winning producers →</a></p>';
           wd.appendChild(d);
@@ -155,7 +186,60 @@ const data = {
         lastList = 'Cheese board for ' + guests + '\n' + chosen.map(function (c) { return '- ' + c.name + ', about ' + grams + ' g'; }).join('\n') +
           '\n' + exList.map(function (x) { return '- ' + x; }).join('\n') + '\n- crackers and grissini\n' +
           wineLines.map(function (l) { return '- Wine: ' + l.which; }).join('\n') + '\nfrom thecheeseandwineco.com';
-        var r = document.getElementById('result'); r.hidden = false; r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        last = {
+          kicker: document.getElementById('r-kicker').textContent,
+          title: document.getElementById('r-title').textContent,
+          cheeses: chosen.map(function (c) { return c.name + ', about ' + grams + ' g'; }),
+          wines: wineLines.map(function (l) { return l.w.name + ': ' + l.which; }),
+          extras: exList.concat(['crackers and grissini']),
+          tint: X && season === 'winter' ? ['#E4DCE8', '#5A2D4F'] : X ? ['#D6E4EE', '#2F5D7C'] : ['#F3DAD4', '#7B1E34'],
+        };
+        var qs = new URLSearchParams({ g: guests, o: per, m: mood, l: lean, s: season });
+        if (noblue) qs.set('nb', 1); if (nogs) qs.set('ng', 1);
+        history.replaceState(null, '', '?' + qs.toString());
+        var r = document.getElementById('result'); r.hidden = false;
+        if (!quiet) r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        quiet = false;
+      });
+      var last = null, quiet = false;
+      // Restore a board from its link (?g=6&o=50&m=crowd&l=Mix&s=summer).
+      var q = new URLSearchParams(location.search);
+      if (q.has('g')) {
+        guests = Math.min(30, Math.max(2, parseInt(q.get('g'), 10) || 6)); out.textContent = guests;
+        [['occ', 'o'], ['mood', 'm'], ['lean', 'l'], ['season', 's']].forEach(function (p) {
+          var v = q.get(p[1]); var el = v && f.querySelector('input[name="' + p[0] + '"][value="' + CSS.escape(v) + '"]'); if (el) el.checked = true;
+        });
+        f.noblue.checked = q.has('nb'); f.nogs.checked = q.has('ng');
+        quiet = true; f.requestSubmit();
+      }
+      document.getElementById('share').addEventListener('click', function () {
+        if (!last || !window.TCWCCard) return;
+        var btn = this, msg = document.getElementById('copied'); btn.disabled = true; msg.textContent = 'Making your card…';
+        TCWCCard.make({
+          tint: last.tint[0], accent: last.tint[1], kicker: last.kicker, title: last.title,
+          sections: [{ heading: 'The cheeses', lines: last.cheeses }, { heading: 'To pour', lines: last.wines }, { heading: 'Alongside', lines: [last.extras.slice(0, 4).join(', ').replace(/^./, function (m) { return m.toUpperCase(); }) + '.'] }],
+        }).then(function (blob) { return TCWCCard.share(blob, 'my-cheese-board.png', 'My board, built with The Cheese & Wine Co'); })
+          .then(function (how) { msg.textContent = how === 'downloaded' ? 'Saved. Add it to your Story and tag @thecheeseandwineco.' : how === 'shared' ? 'Shared. Thanks for tagging us!' : ''; })
+          .catch(function () { msg.textContent = 'Sorry, your browser couldn’t make the card.'; })
+          .finally(function () { btn.disabled = false; });
+      });
+      var mail = document.getElementById('mail');
+      mail.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var msg = document.getElementById('mail-msg');
+        if (!last) return;
+        if (!mail.email.value.trim()) { msg.textContent = 'Add your email first.'; return; }
+        if (!mail.consent.checked) { msg.textContent = 'Please tick the box to confirm.'; return; }
+        var btn = mail.querySelector('button'); btn.disabled = true; msg.textContent = 'Sending…';
+        fetch('/api/board', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email: mail.email.value, consent: true, board: {
+            title: last.kicker.replace(/^Your /, 'Your ') , cheeses: last.cheeses.join(' · '), wines: last.wines.join(' · '),
+            extras: last.extras.join(', ').replace(/^./, function (m) { return m.toUpperCase(); }) + '.' } }),
+        }).then(function (r) { return r.json().then(function (d) { return [r.ok, d]; }); })
+          .then(function (x) { msg.textContent = x[0] ? 'Sent. Check your inbox in a minute or two (and your spam folder, just in case).' : (x[1].error || 'Something went wrong.'); if (x[0]) mail.reset(); })
+          .catch(function () { msg.textContent = 'Something went wrong. Copy or print your board instead.'; })
+          .finally(function () { btn.disabled = false; });
       });
       document.getElementById('copy').addEventListener('click', function () {
         var msg = document.getElementById('copied');

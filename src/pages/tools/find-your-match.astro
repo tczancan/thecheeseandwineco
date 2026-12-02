@@ -67,13 +67,15 @@ const data = {
         <div><h3 id="r-cheese-h"></h3><div id="r-cheese-prod"></div></div>
       </div>
       <p class="small">Producers appear here only for a recent win at an independent award or competition, with the source linked. Nobody pays to be listed. <a href="/producers/">See them all</a>.</p>
-      <div class="result-actions"><a class="btn btn-ghost" href="/tools/board-builder/">Build a board around it →</a></div>
+      <div class="result-actions"><button class="btn" type="button" id="share">Share as a Story</button><a class="btn btn-ghost" href="/tools/board-builder/">Build a board around it →</a></div>
+      <p class="small" id="share-msg" aria-live="polite"></p>
     </div>
   </section>
 
   <section class="wrap section"><Signup source="find-your-match" heading="Get a new match every month" text="The Board brings you new pairings, award results and producers worth knowing, once a week." /></section>
 
   <script type="application/json" id="fm-data" set:html={JSON.stringify(data)} />
+  <script is:inline src="/share-card.js"></script>
   <script is:inline>
     (function () {
       var D = JSON.parse(document.getElementById('fm-data').textContent);
@@ -122,8 +124,28 @@ const data = {
         document.getElementById('r-wine-prod').innerHTML = prodHtml(D.producers.filter(function (x) { return x.kind === 'wine' && x.cat === wineId; }), where);
         document.getElementById('r-cheese-h').textContent = 'Producers to know: ' + D.cheeseCategories[best.cat].toLowerCase();
         document.getElementById('r-cheese-prod').innerHTML = prodHtml(D.producers.filter(function (x) { return x.kind === 'cheese' && x.cat === best.cat; }), where);
+        var tintMap = { blush: ['#F3DAD4', '#7B1E34'], sage: ['#E2E6D3', '#56632F'], med: ['#D6E4EE', '#2F5D7C'], lilac: ['#E4DCE8', '#5A2D4F'] };
+        var names = function (list) { return list.filter(function (x) { return where === 'Everywhere' || x.country === where; }).slice(0, 3).map(function (x) { return x.producer + ' (' + x.country + ')'; }); };
+        var prods = names(D.producers.filter(function (x) { return x.kind === 'wine' && x.cat === wineId; }))
+          .concat(names(D.producers.filter(function (x) { return x.kind === 'cheese' && x.cat === best.cat; }))).slice(0, 4);
+        match = {
+          tint: tintMap[(p && p.tint) || 'sage'] || tintMap.sage,
+          title: best.name + ' with ' + (where === 'Everywhere' ? wine.name.toLowerCase() : whichWine),
+          sections: [{ heading: 'The cheese', lines: [best.note] }, { heading: 'The wine', lines: [wine.note] }]
+            .concat(prods.length ? [{ heading: 'Award-winning producers', lines: prods }] : []),
+        };
         var r = document.getElementById('result'); r.hidden = false; r.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
+      var match = null;
+      document.getElementById('share').addEventListener('click', function () {
+        if (!match || !window.TCWCCard) return;
+        var btn = this, msg = document.getElementById('share-msg'); btn.disabled = true; msg.textContent = 'Making your card…';
+        TCWCCard.make({ tint: match.tint[0], accent: match.tint[1], kicker: 'My cheese and wine match', title: match.title, sections: match.sections, footer: 'Find yours at' })
+          .then(function (blob) { return TCWCCard.share(blob, 'my-match.png', 'My cheese and wine match, from The Cheese & Wine Co'); })
+          .then(function (how) { msg.textContent = how === 'downloaded' ? 'Saved. Add it to your Story and tag @thecheeseandwineco.' : how === 'shared' ? 'Shared. Thanks for tagging us!' : ''; })
+          .catch(function () { msg.textContent = 'Sorry, your browser couldn’t make the card.'; })
+          .finally(function () { btn.disabled = false; });
+      });
       f.addEventListener('submit', function (e) { e.preventDefault(); run(); });
       // Deep link from the Board Builder: ?wine=<style>
       var q = new URLSearchParams(location.search).get('wine');
