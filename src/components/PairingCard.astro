@@ -2,7 +2,7 @@
 const { p } = Astro.props;
 ---
 <a class={`card t-${p.tint} pcard`} href={`/pairing-index/${p.slug}/`}
-   data-slug={p.slug} data-country={p.wineCountry} data-style={p.wineStyle} data-milk={p.milk}>
+   data-slug={p.slug} data-home={p.wineCountry === 'Australia' || p.wineCountry === 'Italy' ? p.wineCountry : 'World'} data-style={p.wineStyle} data-milk={p.milk}>
   <span class="meta">{p.wineRegion}</span>
   <h3>{p.wine} <em>with</em> {p.cheese}</h3>
   <p class="line">{p.line}</p>

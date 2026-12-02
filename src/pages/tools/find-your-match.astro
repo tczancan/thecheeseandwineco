@@ -4,16 +4,17 @@ import Signup from '../../components/Signup.astro';
 import { cheeses, wines } from '../../data/catalogue.js';
 import { producers, wineCategories, cheeseCategories } from '../../data/producers.js';
 import { pairings } from '../../data/pairings.js';
+const countries = ['Australia', 'Italy', ...[...new Set(producers.map((p) => p.country))].filter((c) => c !== 'Australia' && c !== 'Italy').sort()];
 const data = {
   cheeses, wines, producers, wineCategories, cheeseCategories,
   pairings: Object.fromEntries(pairings.map((p) => [p.slug, { wine: p.wine, cheese: p.cheese, tint: p.tint, line: p.line }])),
 };
 ---
-<Base title="Find your match" description="Tell us what you like. We'll find your cheese, your wine, the pairing, and award-winning producers in Australia and Italy." tint="sage">
+<Base title="Find your match" description="Tell us what you like. We'll find your cheese, your wine, the pairing, and award-winning producers around the world." tint="sage">
   <div class="band"><div class="wrap" style="padding:56px 24px 40px">
     <p class="kicker">Tool · Find your match</p>
     <h1>Your cheese, your wine, <em>and</em> who makes the best.</h1>
-    <p style="max-width:42em;font-size:1.15rem">Five quick questions. We’ll match you to a cheese and a wine, show you the pairing, and point you to producers in Australia and Italy that have won recent, independent awards. <a href="/producers/">How we choose producers</a>.</p>
+    <p style="max-width:42em;font-size:1.15rem">Five quick questions. We’ll match you to a cheese and a wine, show you the pairing, and point you to producers around the world that have won recent, independent awards. <a href="/producers/">How we choose producers</a>.</p>
   </div></div>
 
   <section class="wrap section-sm">
@@ -46,9 +47,10 @@ const data = {
       </fieldset>
       <fieldset>
         <legend>5. Where are you shopping?</legend>
-        <label class="pick"><input type="radio" name="where" value="Australia" checked /> <span>Australia</span></label>
-        <label class="pick"><input type="radio" name="where" value="Italy" /> <span>Italy</span></label>
-        <label class="pick"><input type="radio" name="where" value="Both" /> <span>Show me both</span></label>
+        <select name="where" aria-label="Where are you shopping?" style="clear:both;display:block">
+          <option value="Everywhere">Show me everywhere</option>
+          {countries.map((c) => <option value={c} selected={c === 'Australia'}>{c}</option>)}
+        </select>
       </fieldset>
       <div style="align-self:end"><button class="btn" type="submit">Find my match</button></div>
     </form>
@@ -85,10 +87,10 @@ const data = {
       };
       function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
       function prodHtml(list, where) {
-        var shown = list.filter(function (p) { return where === 'Both' || p.country === where; });
+        var shown = list.filter(function (p) { return where === 'Everywhere' || p.country === where; });
         if (!shown.length) return '<p class="small">No award-backed pick for this yet in ' + esc(where) + '. We only list producers with a recent independent win.</p>';
         return shown.map(function (p) {
-          return '<div class="prod"><p class="kicker" style="margin:0">' + esc(p.country) + ' · ' + esc(p.region) + '</p>' +
+          return '<div class="prod"><p class="kicker" style="margin:0">' + esc(p.country) + (p.region && p.region !== p.country ? ' · ' + esc(p.region) : '') + '</p>' +
             '<p style="margin:.2em 0"><strong>' + esc(p.producer) + '</strong>, ' + esc(p.product) + '</p>' +
             '<p class="small" style="margin:0">' + esc(p.award) + '. ' + p.sources.map(function (s) { return '<a href="' + esc(s.url) + '" rel="noopener">Source</a>'; }).join(' · ') + '</p></div>';
         }).join('');
@@ -104,7 +106,7 @@ const data = {
           if (c.wines.indexOf(wineId) >= 0) s += 3;
           if (milk === 'cow' && c.milk !== 'Cow') s -= 10;
           if (milk === 'gs' && (c.milk === 'Goat' || c.milk === 'Sheep')) s += 3;
-          if (where !== 'Both' && c.country === where) s += 1;
+          if (where !== 'Everywhere' && c.country === where) s += 1;
           if (s > bestScore) { bestScore = s; best = c; }
         });
         // If the cheese prefers a different wine style than the drinker's, keep the drinker's wine but say so.
@@ -112,7 +114,7 @@ const data = {
         var fits = best.wines.indexOf(wineId) >= 0;
         var pairSlug = fits ? (wine.pairing && D.pairings[wine.pairing] && D.pairings[wine.pairing].cheese === best.name ? wine.pairing : best.pairing) : best.pairing;
         var p = D.pairings[pairSlug];
-        var whichWine = where === 'Italy' ? wine.it : where === 'Australia' ? wine.au : wine.au + ' (Australia) or ' + wine.it + ' (Italy)';
+        var whichWine = where === 'Italy' ? wine.it : where === 'Australia' ? wine.au : where === 'Everywhere' ? wine.au + ' · ' + wine.it + ' · ' + wine.world : wine.world;
         document.getElementById('r-title').innerHTML = esc(best.name) + ' <em>with</em> ' + esc(whichWine);
         document.getElementById('r-why').textContent = best.note + ' ' + wine.note + (fits ? '' : ' Your cheese loves a ' + (D.wines.find(function (w) { return w.id === best.wines[0]; }).name.toLowerCase()) + ' even more, so try that too.');
         document.getElementById('r-pair').innerHTML = p ? 'In the Index: <a href="/pairing-index/' + pairSlug + '/">' + esc(p.wine) + ' with ' + esc(p.cheese) + '</a>, rated by readers.' : '';

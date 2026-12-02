@@ -26,20 +26,30 @@ export const cheeses = [
     note: 'Older, firmer and sharper.', wines: ['sweet'], pairing: 'passito-di-pantelleria-gorgonzola-piccante' },
   { id: 'aus-blue', name: 'Australian blue', milk: 'Cow', role: 'bold', taste: 'strong', cat: 'blue', country: 'Australia', crowd: false,
     note: 'An Australian blue, Inverloch Blue, was named Best Australian Cheese at the 2025 World Cheese Awards.', wines: ['fortified', 'sweet'], pairing: 'rutherglen-muscat-gorgonzola-dolce' },
+  { id: 'crottin', name: 'Crottin de Chavignol', milk: 'Goat', role: 'soft', taste: 'tangy', cat: 'fresh', country: 'France', crowd: true,
+    note: 'A small raw-milk goat’s cheese from the Loire; tangy young, nutty older.', wines: ['white-crisp'], pairing: 'sancerre-crottin-de-chavignol' },
+  { id: 'manchego', name: 'Manchego', milk: 'Sheep', role: 'firm', taste: 'nutty', cat: 'goat-sheep', country: 'Spain', crowd: true,
+    note: 'Firm, nutty sheep’s cheese from La Mancha.', wines: ['red-bold'], pairing: 'rioja-manchego' },
+  { id: 'gruyere', name: 'Le Gruyère', milk: 'Cow', role: 'firm', taste: 'nutty', cat: 'firm', country: 'Switzerland', crowd: true,
+    note: 'Raw-milk Swiss mountain cheese; nutty and savoury.', wines: ['red-light', 'white-rich'], pairing: 'central-otago-pinot-gruyere' },
+  { id: 'roquefort', name: 'Roquefort', milk: 'Sheep', role: 'bold', taste: 'strong', cat: 'blue', country: 'France', crowd: false,
+    note: 'Salty, tangy sheep’s milk blue ripened in caves in southern France.', wines: ['sweet'], pairing: 'sauternes-roquefort' },
+  { id: 'stilton', name: 'Stilton', milk: 'Cow', role: 'bold', taste: 'strong', cat: 'blue', country: 'UK', crowd: true,
+    note: 'Creamy, crumbly English blue from three counties.', wines: ['fortified'], pairing: 'port-stilton' },
   { id: 'taleggio', name: 'Taleggio', milk: 'Cow', role: 'bold', taste: 'strong', cat: 'washed', country: 'Italy', crowd: false,
     note: 'Washed rind: smells louder than it tastes.', wines: ['white-crisp'], pairing: 'clare-riesling-taleggio' },
 ];
 
 // Wine styles. pairing = a Pairing Index page to point to for this style.
 export const wines = [
-  { id: 'sparkling', name: 'Sparkling', au: 'Tasmanian sparkling', it: 'Franciacorta', note: 'Bubbles cut through creamy cheese.', pairing: 'tasmanian-sparkling-brie' },
-  { id: 'white-crisp', name: 'Crisp white', au: 'Hunter semillon or Clare riesling', it: 'Vermentino', note: 'Bright acidity for fresh, tangy and washed-rind cheeses.', pairing: 'hunter-semillon-goats-cheese' },
-  { id: 'white-rich', name: 'Rich white', au: 'Margaret River chardonnay', it: 'A textured white from Etna or Friuli', note: 'Toasty and nutty, for firm mountain cheeses.', pairing: 'margaret-river-chardonnay-comte' },
-  { id: 'rose', name: 'Rosé', au: 'McLaren Vale rosé', it: 'A rosato or a pale Lambrusco di Sorbara', note: 'Fresh and easy with a mixed board.', pairing: null },
-  { id: 'red-light', name: 'Lighter red', au: 'Tasmanian pinot noir', it: 'Chianti Classico or Lambrusco', note: 'Fresh acidity, gentle tannin.', pairing: 'chianti-classico-pecorino-toscano' },
-  { id: 'red-bold', name: 'Bold red', au: 'Barossa or Clare shiraz', it: 'Nebbiolo or Montepulciano d’Abruzzo', note: 'Weight and tannin for firm, aged cheese.', pairing: 'barossa-shiraz-aged-cheddar' },
-  { id: 'sweet', name: 'Sweet', au: 'An Australian dessert wine', it: 'Passito di Pantelleria', note: 'Sweetness against salt: the blue-cheese trick.', pairing: 'passito-di-pantelleria-gorgonzola-piccante' },
-  { id: 'fortified', name: 'Fortified', au: 'Rutherglen Muscat', it: 'Marsala', note: 'Rich and raisiny for blue cheese.', pairing: 'rutherglen-muscat-gorgonzola-dolce' },
+  { id: 'sparkling', name: 'Sparkling', au: 'Tasmanian sparkling', it: 'Franciacorta', world: 'Champagne or English sparkling', note: 'Bubbles cut through creamy cheese.', pairing: 'tasmanian-sparkling-brie' },
+  { id: 'white-crisp', name: 'Crisp white', au: 'Hunter semillon or Clare riesling', it: 'Vermentino', world: 'Sancerre or Marlborough sauvignon blanc', note: 'Bright acidity for fresh, tangy and washed-rind cheeses.', pairing: 'hunter-semillon-goats-cheese' },
+  { id: 'white-rich', name: 'Rich white', au: 'Margaret River chardonnay', it: 'A textured white from Etna or Friuli', world: 'White Burgundy', note: 'Toasty and nutty, for firm mountain cheeses.', pairing: 'margaret-river-chardonnay-comte' },
+  { id: 'rose', name: 'Rosé', au: 'McLaren Vale rosé', it: 'A rosato or a pale Lambrusco di Sorbara', world: 'Provence rosé', note: 'Fresh and easy with a mixed board.', pairing: null },
+  { id: 'red-light', name: 'Lighter red', au: 'Tasmanian pinot noir', it: 'Chianti Classico or Lambrusco', world: 'Beaujolais or New Zealand pinot noir', note: 'Fresh acidity, gentle tannin.', pairing: 'chianti-classico-pecorino-toscano' },
+  { id: 'red-bold', name: 'Bold red', au: 'Barossa or Clare shiraz', it: 'Nebbiolo or Montepulciano d’Abruzzo', world: 'Rioja, Ribera del Duero or a Rhône red', note: 'Weight and tannin for firm, aged cheese.', pairing: 'barossa-shiraz-aged-cheddar' },
+  { id: 'sweet', name: 'Sweet', au: 'An Australian dessert wine', it: 'Passito di Pantelleria', world: 'Sauternes or Tokaji', note: 'Sweetness against salt: the blue-cheese trick.', pairing: 'passito-di-pantelleria-gorgonzola-piccante' },
+  { id: 'fortified', name: 'Fortified', au: 'Rutherglen Muscat', it: 'Marsala', world: 'Port or sherry', note: 'Rich and raisiny for blue cheese.', pairing: 'port-stilton' },
 ];
 
 export const extras = {

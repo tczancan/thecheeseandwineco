@@ -17,6 +17,12 @@ const WCA_2025_BARBI = { label: 'World Cheese Awards 2025: Caseificio dei Barbi 
 const AGDA_2024_BC = { label: 'Berrys Creek at the Australian Grand Dairy Awards (via South Gippsland Sentinel-Times)', url: 'https://www.sgst.com.au/cream-of-the-crop-for-berrys-creek-gourmet-cheese/' };
 const ICDA_2026 = { label: 'International Cheese & Dairy Awards 2026 results', url: 'https://fromageroyale.com/cheese-awards/international-cheese-awards/2026' };
 
+const DWWA_2026 = { label: 'Decanter World Wine Awards 2026: Best in Show, Top 50', url: 'https://www.decanter.com/decanter-awards/dwwa-judges/decanter-world-wine-awards-2026-best-in-show-top-50-wines/' };
+const WCA_2026_CHAMP = { label: 'World Cheese Awards 2026: World Champion (via Euronews)', url: 'https://www.euronews.com/2026/11/19/french-comte-crowned-worlds-best-at-the-2026-world-cheese-awards' };
+const WCA_2026_FINAL = { label: 'World Cheese Awards 2026: the 14 finalists (via Dissapore)', url: 'https://www.dissapore.com/notizie/il-campione-del-mondo-dei-formaggi-e-francese-ma-litalia-si-difende/' };
+const WCA_2026_FINAL_ES = { label: 'World Cheese Awards 2026 finalists (via Supermarket Perimeter)', url: 'https://www.supermarketperimeter.com/articles/14765-french-comte-claims-top-honors-at-world-cheese-awards' };
+const WCA_2026_IE = { label: 'World Cheese Awards 2026: Best Irish Cheese (via IrishCentral)', url: 'https://www.irishcentral.com/culture/food-drink/mount-leinster-clothbound-coolattin-cheddar' };
+
 // Categories used by the tools.
 export const wineCategories = {
   sparkling: 'Sparkling',
@@ -70,6 +76,32 @@ export const producers = [
   { cat: 'goat-sheep', kind: 'cheese', country: 'Italy', producer: 'Latteria Sociale di Cameri', region: 'Piemonte', product: 'Erborinato di Capra (goat’s milk blue)', award: 'Best Italian Cheese and World Final, World Cheese Awards 2026', source: WCA_2026_IT },
   { cat: 'goat-sheep', kind: 'cheese', country: 'Italy', producer: 'Caseificio dei Barbi', region: 'Montalcino, Toscana', product: 'Cacio alla Presura (sheep’s milk)', award: 'Super Gold, World Cheese Awards 2025', source: WCA_2025_BARBI },
   { cat: 'firm', kind: 'cheese', country: 'Italy', producer: 'Parmigiano Reggiano (consortium team)', region: 'Emilia-Romagna and Lombardia', product: 'Parmigiano Reggiano 30–39 months', award: 'Best Italian Cheese, World Cheese Awards 2025', source: WCA_2025 },
+  // ---- Wine, rest of the world (Decanter World Wine Awards 2026, Best in Show)
+  { cat: 'sparkling', kind: 'wine', country: 'France', producer: 'Charles Collin', region: 'Champagne', product: 'Cuvée Charles Blanc de Blancs Brut 2012', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'sparkling', kind: 'wine', country: 'United Kingdom', producer: 'Balfour', region: 'Kent, England', product: 'Blanc de Blancs 2018 (magnum)', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'white-crisp', kind: 'wine', country: 'France', producer: 'Jean-Paul Balland', region: 'Sancerre, Loire', product: 'Grande Cuvée Sancerre 2023', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'white-crisp', kind: 'wine', country: 'New Zealand', producer: 'Rapaura Springs', region: 'Marlborough', product: 'Rohe Sauvignon Blanc, Blind River 2025', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'white-crisp', kind: 'wine', country: 'Spain', producer: 'Pazo Señorans', region: 'Rías Baixas', product: 'Selección de Añada Albariño 2015', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'white-crisp', kind: 'wine', country: 'South Africa', producer: 'Stellenbosch Reserve', region: 'Stellenbosch', product: 'Hangbrug Chenin Blanc 2025', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'white-rich', kind: 'wine', country: 'France', producer: 'Château Vitallis', region: 'Burgundy', product: 'Pouilly-Fuissé 1er Cru, Pouilly 2024', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'rose', kind: 'wine', country: 'France', producer: 'Château de L’Aumérade', region: 'Provence', product: 'Marie-Christine, Côtes de Provence Cru Classé 2025', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'red-light', kind: 'wine', country: 'France', producer: 'Georges Duboeuf', region: 'Beaujolais', product: 'Château des Capitans, Juliénas 2023', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'red-bold', kind: 'wine', country: 'Spain', producer: 'Condado de Haza', region: 'Ribera del Duero', product: 'Reserva 2021', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'red-bold', kind: 'wine', country: 'France', producer: 'Delas Frères', region: 'Rhône', product: 'Les Bessards, Hermitage 2023', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'red-bold', kind: 'wine', country: 'Argentina', producer: 'Rutini', region: 'Gualtallary, Mendoza', product: 'Single Vineyard Malbec 2023', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'red-bold', kind: 'wine', country: 'United States', producer: 'Clos du Val', region: 'Stags Leap District, California', product: 'Yettalil 2023', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'sweet', kind: 'wine', country: 'Hungary', producer: 'Oremus', region: 'Tokaj', product: 'Aszú 6 Puttonyos 2016', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'sweet', kind: 'wine', country: 'Greece', producer: 'Estate Argyros', region: 'Santorini', product: 'Vinsanto Late Release 2005', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'fortified', kind: 'wine', country: 'Portugal', producer: 'Cockburn’s', region: 'Douro', product: 'Quinta dos Canais Single Quinta Vintage Port 2018', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+  { cat: 'fortified', kind: 'wine', country: 'Spain', producer: 'Valdespino', region: 'Jerez', product: 'Inocente Fino Sherry', award: 'Best in Show, Decanter World Wine Awards 2026', source: DWWA_2026 },
+
+  // ---- Cheese, rest of the world (World Cheese Awards)
+  { cat: 'firm', kind: 'cheese', country: 'France', producer: 'Fromageries Arnaud', region: 'Jura', product: 'Comté Fort des Rousses, 24 months', award: 'World Champion Cheese, World Cheese Awards 2026', source: WCA_2026_CHAMP },
+  { cat: 'firm', kind: 'cheese', country: 'Switzerland', producer: 'Gourmino', region: 'Switzerland', product: 'Le Gruyère AOP Réserve', award: 'World final (top 14), World Cheese Awards 2026', source: WCA_2026_FINAL },
+  { cat: 'firm', kind: 'cheese', country: 'Ireland', producer: 'Coolattin Cheddar', region: 'Ireland', product: 'Mount Leinster Clothbound', award: 'Best Irish Cheese, World Cheese Awards 2026', source: WCA_2026_IE },
+  { cat: 'firm', kind: 'cheese', country: 'United States', producer: 'Murray’s Cheese', region: 'New York', product: 'Stockinghall', award: 'Best American Cheese, World Cheese Awards 2025', source: WCA_2025 },
+  { cat: 'goat-sheep', kind: 'cheese', country: 'France', producer: 'Agour', region: 'Pyrenees', product: 'Ossau-Iraty', award: 'World final (top 14), World Cheese Awards 2026', source: WCA_2026_FINAL },
+  { cat: 'goat-sheep', kind: 'cheese', country: 'Spain', producer: 'Food Manchegos', region: 'Spain', product: 'Queso de Oveja Viejo El Roble de Campollano', award: 'World final (top 14), World Cheese Awards 2026', source: WCA_2026_FINAL_ES },
 ];
 
 // Normalise: every producer gets a `sources` array.

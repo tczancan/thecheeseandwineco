@@ -130,6 +130,67 @@ export const pairings = [
     tip: 'Yes, you can eat the white rind on brie.',
     sources: [],
   },
+  {
+    slug: 'sancerre-crottin-de-chavignol',
+    wine: 'Sancerre', grape: 'Sauvignon blanc', wineStyle: 'White', wineRegion: 'Sancerre, Loire', wineCountry: 'France',
+    cheese: 'Crottin de Chavignol', milk: 'Goat', cheeseStyle: 'Fresh', cheeseOrigin: 'Sancerrois, Loire (AOP)',
+    tint: 'med',
+    line: 'Same hillsides, same table, for centuries.',
+    why: 'A flinty, citrusy white and a small, tangy goat’s cheese from the villages around Sancerre. The textbook case of what grows together going together.',
+    tip: 'Crottin de Chavignol is made from whole, raw goat’s milk. Young ones are soft and milky; older ones firm up and turn nutty.',
+    sources: [
+      { label: 'INAO: Crottin de Chavignol / Chavignol AOP product sheet', url: 'https://www.inao.gouv.fr/node/5960/printable/pdf' },
+    ],
+  },
+  {
+    slug: 'sauternes-roquefort',
+    wine: 'Sauternes', grape: 'Sémillon and sauvignon blanc', wineStyle: 'Dessert', wineRegion: 'Sauternes, Bordeaux', wineCountry: 'France',
+    cheese: 'Roquefort', milk: 'Sheep', cheeseStyle: 'Blue', cheeseOrigin: 'Roquefort-sur-Soulzon, Aveyron (AOP)',
+    tint: 'lilac',
+    line: 'Honey and salt: the original sweet-and-blue.',
+    why: 'Golden, honeyed sweetness against a salty, tangy sheep’s milk blue. The classic contrast behind pouring sweet wine with blue cheese.',
+    tip: 'Every Roquefort is ripened in the natural caves under Roquefort-sur-Soulzon, in the Combalou rockfall.',
+    sources: [
+      { label: 'INAO: Roquefort AOP single document (ripening in the Combalou caves)', url: 'https://extranet.inao.gouv.fr/fichier/DUEPNORoquefort-251119.pdf' },
+    ],
+  },
+  {
+    slug: 'rioja-manchego',
+    wine: 'Rioja', grape: 'Tempranillo', wineStyle: 'Red', wineRegion: 'Rioja', wineCountry: 'Spain',
+    cheese: 'Manchego', milk: 'Sheep', cheeseStyle: 'Firm', cheeseOrigin: 'La Mancha (DOP)',
+    tint: 'blush',
+    line: 'Spain’s favourite double act.',
+    why: 'Savoury red fruit and gentle oak beside a firm, nutty sheep’s cheese. Easy, generous and always welcome on the board.',
+    tip: 'Manchego can only be made from the milk of Manchega sheep, and it is aged from 30 or 60 days up to two years, depending on size.',
+    sources: [
+      { label: 'UK Government: Queso Manchego PDO specification', url: 'https://assets.publishing.service.gov.uk/media/6682d6645b0d63b556a4b56f/Queso_Manchego_DOP_20.pdf' },
+    ],
+  },
+  {
+    slug: 'port-stilton',
+    wine: 'Vintage port', grape: 'Touriga Nacional and friends', wineStyle: 'Fortified', wineRegion: 'Douro', wineCountry: 'Portugal',
+    cheese: 'Stilton', milk: 'Cow', cheeseStyle: 'Blue', cheeseOrigin: 'Derbyshire, Leicestershire and Nottinghamshire (PDO)',
+    tint: 'lilac',
+    line: 'Christmas in a glass and a crust.',
+    why: 'Rich, dark-fruited port and a creamy, crumbly English blue. Sweetness, salt and a lot of tradition.',
+    tip: 'Stilton can only be made in three English counties, from pasteurised local cow’s milk.',
+    sources: [
+      { label: 'UK Government: Stilton PDO specification', url: 'https://assets.publishing.service.gov.uk/media/5fd3677c8fa8f54d564af06b/pfn-stilton-cheese.pdf' },
+    ],
+  },
+  {
+    slug: 'central-otago-pinot-gruyere',
+    wine: 'Central Otago pinot noir', grape: 'Pinot noir', wineStyle: 'Red', wineRegion: 'Central Otago', wineCountry: 'New Zealand',
+    cheese: 'Le Gruyère', milk: 'Cow', cheeseStyle: 'Firm', cheeseOrigin: 'Western Switzerland (AOP)',
+    tint: 'blush',
+    line: 'Mountain wine, mountain cheese.',
+    why: 'Bright cherry fruit and silky tannin meet a nutty, savoury mountain cheese. Light enough not to bully it, fresh enough to keep you going back.',
+    tip: 'Le Gruyère AOP is made only from raw cow’s milk and can be sold from five months old; Réserve is aged ten months or more.',
+    sources: [
+      { label: 'Interprofession du Gruyère: characteristics', url: 'https://gruyere.com/en/characteristics' },
+      { label: 'Interprofession du Gruyère: the eight stages of production (Réserve from 10 months)', url: 'https://gruyere.com/en/the-8-stages-of-production' },
+    ],
+  },
 ];
 
 export const tints = {

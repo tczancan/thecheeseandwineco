@@ -33,9 +33,10 @@ const data = {
       </fieldset>
       <fieldset>
         <legend>Lean towards</legend>
-        <label class="pick"><input type="radio" name="lean" value="Both" checked /> <span>Australia <em>and</em> Italy</span></label>
+        <label class="pick"><input type="radio" name="lean" value="Mix" checked /> <span>A bit of everywhere</span></label>
         <label class="pick"><input type="radio" name="lean" value="Australia" /> <span>Australia</span></label>
         <label class="pick"><input type="radio" name="lean" value="Italy" /> <span>Italy</span></label>
+        <label class="pick"><input type="radio" name="lean" value="World" /> <span>The rest of the world</span></label>
       </fieldset>
       <fieldset>
         <legend>Leave out</legend>
@@ -90,8 +91,10 @@ const data = {
       f.querySelectorAll('[data-step]').forEach(function (b) {
         b.addEventListener('click', function () { guests = Math.min(30, Math.max(2, guests + Number(b.dataset.step))); out.textContent = guests; });
       });
+      function isWorld(c) { return ['Australia', 'Italy', 'Anywhere'].indexOf(c.country) < 0; }
       function pick(list, pref) { // prefer the lean country, then 'Anywhere', then anything
-        return list.find(function (c) { return c.country === pref; }) || list.find(function (c) { return c.country === 'Anywhere'; }) || list[0];
+        var m = pref === 'World' ? list.find(isWorld) : list.find(function (c) { return c.country === pref; });
+        return m || list.find(function (c) { return c.country === 'Anywhere'; }) || list[0];
       }
       var lastList = '';
       f.addEventListener('submit', function (e) {
@@ -107,13 +110,13 @@ const data = {
         });
         if (mood === 'bold') pool.sort(function (a, b) { return (a.crowd ? 1 : 0) - (b.crowd ? 1 : 0); });
         var order = ['soft', 'firm', 'bold', 'firm', 'soft'], chosen = [], used = {};
-        // Alternate countries when leaning both, so the board tells a two-country story.
-        var flip = ['Australia', 'Italy'], fi = 0;
+        // Rotate Australia, Italy and the world when mixing, so the board travels.
+        var flip = ['Australia', 'Italy', 'World'], fi = 0;
         order.slice(0, n).forEach(function (role) {
           var cand = pool.filter(function (c) { return c.role === role && !used[c.id]; });
           if (!cand.length) cand = pool.filter(function (c) { return !used[c.id]; });
           if (!cand.length) return;
-          var pref = lean === 'Both' ? flip[fi++ % 2] : lean;
+          var pref = lean === 'Mix' ? flip[fi++ % 3] : lean;
           var c = pick(cand, pref); used[c.id] = 1; chosen.push(c);
         });
         var grams = Math.round((per * guests) / chosen.length / 10) * 10;
@@ -123,7 +126,7 @@ const data = {
         var wineIds = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; }).slice(0, 2);
         var wineLines = wineIds.map(function (id) {
           var w = D.wines.find(function (x) { return x.id === id; });
-          var which = lean === 'Italy' ? w.it : lean === 'Australia' ? w.au : 'Australia: ' + w.au + ' · Italy: ' + w.it;
+          var which = lean === 'Italy' ? w.it : lean === 'Australia' ? w.au : lean === 'World' ? w.world : 'Australia: ' + w.au + ' · Italy: ' + w.it + ' · Elsewhere: ' + w.world;
           var forC = chosen.filter(function (c) { return c.wines[0] === id; }).map(function (c) { return c.name; }).join(' and ');
           return { w: w, which: which, forC: forC };
         });

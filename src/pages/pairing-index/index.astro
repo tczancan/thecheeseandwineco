@@ -6,7 +6,7 @@ import Signup from '../../components/Signup.astro';
 import { pairings } from '../../data/pairings.js';
 const styles = [...new Set(pairings.map((p) => p.wineStyle))];
 ---
-<Base title="The Pairing Index" description="Cheese and wine pairings from Australia, Italy and beyond, rated by readers. No paid placements, ever." tint="sage">
+<Base title="The Pairing Index" description="Cheese and wine pairings from Australia, Italy and the world, rated by readers. No paid placements, ever." tint="sage">
   <div class="band"><div class="wrap" style="padding:56px 24px 48px">
     <p class="kicker">The Pairing Index</p>
     <h1>What goes <em>with</em> what, <br />rated by you.</h1>
@@ -16,8 +16,9 @@ const styles = [...new Set(pairings.map((p) => p.wineStyle))];
   <section class="wrap section-sm">
     <div class="filters" role="group" aria-label="Filter pairings">
       <button class="chip" aria-pressed="true" data-f="all">All</button>
-      <button class="chip" aria-pressed="false" data-f="country:Australia">Australian wine</button>
-      <button class="chip" aria-pressed="false" data-f="country:Italy">Italian wine</button>
+      <button class="chip" aria-pressed="false" data-f="home:Australia">Australian wine</button>
+      <button class="chip" aria-pressed="false" data-f="home:Italy">Italian wine</button>
+      <button class="chip" aria-pressed="false" data-f="home:World">Rest of the world</button>
       {styles.map((s) => <button class="chip" aria-pressed="false" data-f={`style:${s}`}>{s}</button>)}
       <button class="chip" aria-pressed="false" data-f="milk:Sheep">Sheep’s milk</button>
       <button class="chip" aria-pressed="false" data-f="milk:Goat">Goat’s milk</button>

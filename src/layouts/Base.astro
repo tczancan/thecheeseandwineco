@@ -1,6 +1,6 @@
 ---
 import '../styles/site.css';
-const { title, description = 'The Cheese & Wine Co: honest cheese and wine pairings from Australia and Italy, rated by our readers.', tint = 'blush' } = Astro.props;
+const { title, description = 'The Cheese & Wine Co: honest cheese and wine pairings from Australia, Italy and the world, rated by our readers.', tint = 'blush' } = Astro.props;
 const fullTitle = title ? `${title} · The Cheese & Wine Co` : 'The Cheese & Wine Co';
 const path = Astro.url.pathname;
 const nav = [
@@ -50,7 +50,7 @@ const nav = [
       </div>
       <div>
         <p class="kicker">Two homes</p>
-        <p>Made in Sydney, heading for Italy. Pairings from Australia, Italy and everywhere in between.</p>
+        <p>Made in Sydney, heading for Italy. Pairings from Australia, Italy and the rest of the world.</p>
         <p><a href="https://www.instagram.com/thecheeseandwineco/">@thecheeseandwineco</a></p>
       </div>
       <div>
@@ -58,19 +58,19 @@ const nav = [
         <p><a href="/journal/our-story/">Our story</a><br /><a href="/producers/">Producers to know</a><br /><a href="/standards/">How we choose and who pays</a><br /><a href="/privacy/">Privacy</a><br /><a href="/work-with-us/">Work with us</a></p>
       </div>
     </div>
-    <p class="foot-rule"><span>For adults 18+ · Enjoy responsibly · © Awesome Co Pty Ltd</span></p>
+    <p class="foot-rule"><span>For adults of legal drinking age · Enjoy responsibly · © Awesome Co Pty Ltd</span></p>
   </footer>
 
   <div class="age-gate" id="age-gate" hidden>
     <div class="age-card" role="dialog" aria-modal="true" aria-labelledby="age-title">
       <img src="/brand/lockup_dark.webp" alt="" width="110" height="163" />
-      <h2 id="age-title">Are you 18 or over?</h2>
-      <p>This site talks about wine, so it’s for adults of legal drinking age.</p>
+      <h2 id="age-title">Are you of legal drinking age?</h2>
+      <p>This site talks about wine, so it’s for adults of legal drinking age where you live: 18+ in Australia and most countries, 21+ in the US.</p>
       <div class="age-actions">
-        <button class="btn" data-age="yes">Yes, I’m 18+</button>
+        <button class="btn" data-age="yes">Yes, I am</button>
         <button class="btn btn-ghost" data-age="no">Not yet</button>
       </div>
-      <p class="age-no" hidden>Come back when you’re 18. The cheese will wait.</p>
+      <p class="age-no" hidden>Come back when you’re of age. The cheese will wait.</p>
     </div>
   </div>
 
