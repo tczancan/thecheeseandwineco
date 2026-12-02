@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import PairingCard from '../../components/PairingCard.astro';
+import Scores from '../../components/Scores.astro';
+import { pairings } from '../../data/pairings.js';
+export function getStaticPaths() {
+  return pairings.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const related = pairings.filter((x) => x.slug !== p.slug && (x.wineStyle === p.wineStyle || x.milk === p.milk)).slice(0, 3);
+---
+<Base title={`${p.wine} with ${p.cheese}`} description={`${p.line} ${p.why}`} tint={p.tint}>
+  <div class="band"><section class="narrow pair-hero">
+    <p class="kicker">{p.wineRegion}</p>
+    <h1>{p.wine}<em>with</em>{p.cheese}</h1>
+    <p style="font-size:1.2rem;margin:0" class="it">{p.line}</p>
+  </section></div>
+
+  <section class="narrow section-sm">
+    <h2 style="font-size:1.4rem">Why it works</h2>
+    <p>{p.why}</p>
+    <dl class="pair-facts">
+      <div>
+        <dt>The wine</dt><dd>{p.wine}</dd>
+        <dt>Grape</dt><dd>{p.grape}</dd>
+        <dt>Style</dt><dd>{p.wineStyle}</dd>
+        <dt>From</dt><dd>{p.wineRegion}, {p.wineCountry}</dd>
+      </div>
+      <div>
+        <dt>The cheese</dt><dd>{p.cheese}</dd>
+        <dt>Milk</dt><dd>{p.milk}</dd>
+        <dt>Style</dt><dd>{p.cheeseStyle}</dd>
+        <dt>From</dt><dd>{p.cheeseOrigin}</dd>
+      </div>
+    </dl>
+    <p><strong>Good to know:</strong> {p.tip}</p>
+
+    <div class="vote" id="vote" data-slug={p.slug}>
+      <p class="kicker" style="margin:0">Your verdict</p>
+      <h2 style="font-size:1.5rem;margin:.3em 0 0">Would you pair it?</h2>
+      <div class="vote-btns">
+        <button class="btn btn-ghost" data-v="love">Love it</button>
+        <button class="btn btn-ghost" data-v="fine">It’s fine</button>
+        <button class="btn btn-ghost" data-v="swap">I’d swap it</button>
+      </div>
+      <div class="vote-result" aria-live="polite"></div>
+      <p style="font-size:.8rem;color:var(--muted);margin:10px 0 0">One vote per person. Votes are anonymous.</p>
+    </div>
+
+    {p.sources.length > 0 && (
+      <div class="sources"><strong>Facts checked against</strong><ul>
+        {p.sources.map((s) => <li><a href={s.url}>{s.label}</a></li>)}
+      </ul><p style="margin:0">Tasting notes are our own opinion. Nobody paid to be on this page. <a href="/standards/">Our standards</a>.</p></div>
+    )}
+    {p.sources.length === 0 && <p class="sources">Tasting notes are our own opinion. Nobody paid to be on this page. <a href="/standards/">Our standards</a>.</p>}
+  </section>
+
+  {related.length > 0 && (
+    <section class="wrap section-sm">
+      <p class="rule-title">If you like this</p>
+      <div class="grid" style="margin-top:24px">{related.map((r) => <PairingCard p={r} />)}</div>
+    </section>
+  )}
+  <Scores />
+  <script is:inline>
+    (function () {
+      var box = document.getElementById('vote'), slug = box.dataset.slug, out = box.querySelector('.vote-result');
+      function show(d) {
+        if (!d || !d.total) { out.textContent = 'Be the first to rate it.'; return; }
+        var pct = function (n) { return Math.round(100 * n / d.total); };
+        out.innerHTML = '<div>' + pct(d.love) + '% love it</div><div class="bar"><span style="width:' + pct(d.love) + '%"></span></div>' +
+          '<div>' + pct(d.fine) + '% think it’s fine · ' + pct(d.swap) + '% would swap it · ' + d.total + (d.total === 1 ? ' rating' : ' ratings') + '</div>';
+      }
+      var voted = null; try { voted = localStorage.getItem('tcwc-vote-' + slug); } catch (e) {}
+      function lock(v) { box.querySelectorAll('button').forEach(function (b) { b.disabled = true; if (b.dataset.v === v) b.className = 'btn'; else b.className = 'btn btn-ghost'; }); }
+      if (voted) lock(voted);
+      fetch('/api/scores?slug=' + slug).then(function (r) { return r.json(); }).then(show).catch(function () {});
+      box.addEventListener('click', async function (e) {
+        var v = e.target.dataset && e.target.dataset.v; if (!v || voted) return;
+        lock(v); voted = v;
+        try {
+          var r = await fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug, vote: v }) });
+          var d = await r.json(); try { localStorage.setItem('tcwc-vote-' + slug, v); } catch (e) {}
+          if (r.ok) show(d); else out.textContent = d.error || 'Could not save your vote.';
+        } catch (err) { out.textContent = 'Could not save your vote. Try again later.'; }
+      });
+    })();
+  </script>
+</Base>

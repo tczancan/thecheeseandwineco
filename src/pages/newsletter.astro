@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Signup from '../components/Signup.astro';
+---
+<Base title="The Board, our newsletter" description="One email a week: a hot take, one useful thing, a quiz and a note from the road between Sydney and Italy." tint="blush">
+  <section class="narrow section">
+    <p class="kicker">The Board</p>
+    <h1>The best bit of cheese <em>and</em> wine, once a week.</h1>
+    <p style="font-size:1.15rem">Every issue has four parts:</p>
+    <ol>
+      <li><strong>The hot take.</strong> One opinion we’ll defend to the last cracker.</li>
+      <li><strong>One useful thing.</strong> A pairing, a label decoded, a board idea.</li>
+      <li><strong>The quiz.</strong> Answer next week.</li>
+      <li><strong>Postcard.</strong> A note from the road between Sydney and Italy, and the producers we meet on it.</li>
+    </ol>
+    <p>Subscribers see new pairings before they reach the Index, and the monthly readers’ favourite.</p>
+  </section>
+  <section class="narrow" style="margin-bottom:48px"><Signup source="newsletter-page" /></section>
+</Base>

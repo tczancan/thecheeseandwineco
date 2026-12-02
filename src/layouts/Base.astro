@@ -1,0 +1,100 @@
+---
+import '../styles/site.css';
+const { title, description = 'The Cheese & Wine Co: honest cheese and wine pairings from Australia and Italy, rated by our readers.', tint = 'blush' } = Astro.props;
+const fullTitle = title ? `${title} · The Cheese & Wine Co` : 'The Cheese & Wine Co';
+const path = Astro.url.pathname;
+const nav = [
+  ['/pairing-index/', 'The Pairing Index'],
+  ['/journal/', 'Journal'],
+  ['/quiz/', 'Quiz'],
+  ['/journal/our-story/', 'Our story'],
+  ['/work-with-us/', 'Work with us'],
+];
+---
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="/brand/mark_dark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
+</head>
+<body class={`tint-${tint}`}>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <a class="brand" href="/" aria-label="The Cheese & Wine Co, home">
+      <img src="/brand/mark_dark.webp" alt="" width="40" height="39" />
+      <span>The Cheese <em>&amp;</em> Wine Co</span>
+    </a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="site-nav">
+      {nav.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+      <a class="nav-cta" href="/newsletter/">The Board</a>
+    </nav>
+  </header>
+
+  <main id="main"><slot /></main>
+
+  <footer class="site-foot">
+    <div class="foot-grid">
+      <div>
+        <img src="/brand/lockup_dark.webp" alt="The Cheese & Wine Co" width="120" height="177" />
+      </div>
+      <div>
+        <p class="kicker">Two homes</p>
+        <p>Made in Sydney, heading for Italy. Pairings from Australia, Italy and everywhere in between.</p>
+        <p><a href="https://www.instagram.com/thecheeseandwineco/">@thecheeseandwineco</a></p>
+      </div>
+      <div>
+        <p class="kicker">The small print</p>
+        <p><a href="/standards/">How we choose and who pays</a><br /><a href="/privacy/">Privacy</a><br /><a href="/work-with-us/">Work with us</a></p>
+      </div>
+    </div>
+    <p class="foot-rule"><span>For adults 18+ · Enjoy responsibly · © Awesome Co Pty Ltd</span></p>
+  </footer>
+
+  <div class="age-gate" id="age-gate" hidden>
+    <div class="age-card" role="dialog" aria-modal="true" aria-labelledby="age-title">
+      <img src="/brand/lockup_dark.webp" alt="" width="110" height="163" />
+      <h2 id="age-title">Are you 18 or over?</h2>
+      <p>This site talks about wine, so it’s for adults of legal drinking age.</p>
+      <div class="age-actions">
+        <button class="btn" data-age="yes">Yes, I’m 18+</button>
+        <button class="btn btn-ghost" data-age="no">Not yet</button>
+      </div>
+      <p class="age-no" hidden>Come back when you’re 18. The cheese will wait.</p>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var ok = false;
+      try { ok = localStorage.getItem('tcwc-age') === 'yes'; } catch (e) {}
+      var gate = document.getElementById('age-gate');
+      if (!ok) { gate.hidden = false; document.body.classList.add('gated'); }
+      gate.addEventListener('click', function (e) {
+        var v = e.target.getAttribute('data-age');
+        if (v === 'yes') {
+          try { localStorage.setItem('tcwc-age', 'yes'); } catch (e) {}
+          gate.hidden = true; document.body.classList.remove('gated');
+        } else if (v === 'no') {
+          gate.querySelector('.age-actions').hidden = true;
+          gate.querySelector('.age-no').hidden = false;
+        }
+      });
+      var btn = document.querySelector('.menu-btn'), nav = document.getElementById('site-nav');
+      btn.addEventListener('click', function () {
+        var open = nav.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    })();
+  </script>
+</body>
+</html>

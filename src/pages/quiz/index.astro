@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import Signup from '../../components/Signup.astro';
+// Quiz archive. Add a quiz here only after its Instagram reveal has gone out, so the site never spoils it.
+const quizzes = [
+  {
+    id: 'barolo-grape',
+    q: 'Which grape makes Barolo?',
+    options: ['Nebbiolo', 'Sangiovese', 'Shiraz'],
+    answer: 0,
+    reveal: 'Nebbiolo, and only Nebbiolo. Barolo’s production rules say the grapes must come from vineyards planted exclusively with it. Sangiovese is the grape of Chianti, and Shiraz is the Barossa’s calling card.',
+    source: { label: 'Regione Piemonte: Barolo DOCG production rules', url: 'https://www.regione.piemonte.it/web/media/6424/download' },
+  },
+  {
+    id: 'parmigiano-age',
+    q: 'What’s the minimum time Parmigiano Reggiano must mature?',
+    options: ['6 months', '12 months', '24 months'],
+    answer: 1,
+    reveal: '12 months. That’s the minimum; there’s no maximum, and most on the market is between 24 and 36 months old.',
+    source: { label: 'Consorzio del Formaggio Parmigiano Reggiano: FAQ', url: 'https://www.parmigianoreggiano.com/faq' },
+  },
+  {
+    id: 'comte-milk',
+    q: 'Comté, the great cheese of the Jura, is made from…',
+    options: ['Pasteurised goat’s milk', 'Raw cow’s milk', 'A mix of sheep’s and cow’s milk'],
+    answer: 1,
+    reveal: 'Raw cow’s milk, and only from Montbéliarde or French Simmental cows.',
+    source: { label: 'Comté interprofession: press kit', url: 'https://comte.com/documents/dossier-de-presse-comte-2015' },
+  },
+];
+---
+<Base title="Quiz" description="Test your cheese and wine knowledge. New quiz every other Wednesday." tint="lilac">
+  <div class="band"><div class="wrap" style="padding:56px 24px 48px">
+    <p class="kicker">Play</p>
+    <h1>Think you know <em>your</em> cheese?</h1>
+    <p style="max-width:40em;font-size:1.15rem">Pick an answer to see the reveal. New quizzes land on Instagram every other Wednesday, and come here after the reveal.</p>
+  </div></div>
+  <section class="narrow section-sm">
+    {quizzes.map((z) => (
+      <div class="quiz" data-answer={z.answer}>
+        <h2 style="font-size:1.35rem">{z.q}</h2>
+        <div class="options">{z.options.map((o, i) => <button class="opt" data-i={i}>{o}</button>)}</div>
+        <div class="reveal"><p>{z.reveal}</p><p style="font-size:.85rem;color:var(--muted);margin:0">Checked against <a href={z.source.url}>{z.source.label}</a>.</p></div>
+      </div>
+    ))}
+  </section>
+  <section class="narrow section"><Signup source="quiz" heading="A quiz in every issue" text="Every issue of The Board ends with a quiz, and the answer comes the following week." /></section>
+  <script is:inline>
+    document.querySelectorAll('.quiz').forEach(function (q) {
+      q.addEventListener('click', function (e) {
+        var i = e.target.dataset && e.target.dataset.i; if (i === undefined || q.classList.contains('done')) return;
+        var a = q.dataset.answer;
+        q.querySelectorAll('.opt').forEach(function (b) { if (b.dataset.i === a) b.classList.add('right'); });
+        if (i !== a) e.target.classList.add('wrong');
+        q.classList.add('done');
+      });
+    });
+  </script>
+</Base>

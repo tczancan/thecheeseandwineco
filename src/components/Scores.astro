@@ -1,0 +1,16 @@
+<script is:inline>
+  // Fills in reader ratings on any element with data-score="<slug>".
+  (async function () {
+    var els = document.querySelectorAll('[data-score]');
+    if (!els.length) return;
+    try {
+      var r = await fetch('/api/scores'); if (!r.ok) return;
+      var s = await r.json();
+      els.forEach(function (el) {
+        var v = s[el.getAttribute('data-score')];
+        if (v && v.total >= 5) el.textContent = Math.round(100 * v.love / v.total) + '% of ' + v.total + ' readers love it';
+        else if (v && v.total > 0) el.textContent = v.total + (v.total === 1 ? ' rating' : ' ratings') + ' so far: add yours';
+      });
+    } catch (e) {}
+  })();
+</script>

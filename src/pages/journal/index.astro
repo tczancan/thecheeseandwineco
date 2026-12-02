@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import Signup from '../../components/Signup.astro';
+const posts = Object.values(import.meta.glob('./*.md', { eager: true }))
+  .map((m) => ({ ...m.frontmatter, url: m.url }))
+  .sort((a, b) => b.date.localeCompare(a.date));
+---
+<Base title="Journal" description="Hot takes, useful guides and stories from Australia to Italy." tint="blush">
+  <div class="band"><div class="wrap" style="padding:56px 24px 48px">
+    <p class="kicker">Journal</p>
+    <h1>Hot takes, useful things <em>and</em> stories.</h1>
+  </div></div>
+  <section class="wrap section">
+    <div class="grid">
+      {posts.map((a) => (
+        <a class={`card t-${a.tint}`} href={a.url}>
+          <span class="meta">{a.pillar} · {new Date(a.date + 'T12:00:00+11:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Sydney' })}</span>
+          <h3>{a.title}</h3>
+          <p class="line">{a.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="wrap section" style="padding-top:0"><Signup source="journal" /></section>
+</Base>

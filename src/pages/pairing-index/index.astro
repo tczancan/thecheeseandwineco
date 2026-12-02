@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import PairingCard from '../../components/PairingCard.astro';
+import Scores from '../../components/Scores.astro';
+import Signup from '../../components/Signup.astro';
+import { pairings } from '../../data/pairings.js';
+const styles = [...new Set(pairings.map((p) => p.wineStyle))];
+---
+<Base title="The Pairing Index" description="Cheese and wine pairings from Australia, Italy and beyond, rated by readers. No paid placements, ever." tint="sage">
+  <div class="band"><div class="wrap" style="padding:56px 24px 48px">
+    <p class="kicker">The Pairing Index</p>
+    <h1>What goes <em>with</em> what, <br />rated by you.</h1>
+    <p style="max-width:40em;font-size:1.15rem">Every pairing here starts with a place and comes with the reasoning behind it. Readers rate each one, and the scores are never for sale. <a href="/standards/">How we choose</a>.</p>
+  </div></div>
+
+  <section class="wrap section-sm">
+    <div class="filters" role="group" aria-label="Filter pairings">
+      <button class="chip" aria-pressed="true" data-f="all">All</button>
+      <button class="chip" aria-pressed="false" data-f="country:Australia">Australian wine</button>
+      <button class="chip" aria-pressed="false" data-f="country:Italy">Italian wine</button>
+      {styles.map((s) => <button class="chip" aria-pressed="false" data-f={`style:${s}`}>{s}</button>)}
+      <button class="chip" aria-pressed="false" data-f="milk:Sheep">Sheep’s milk</button>
+      <button class="chip" aria-pressed="false" data-f="milk:Goat">Goat’s milk</button>
+    </div>
+    <div class="grid" id="pairs">{pairings.map((p) => <PairingCard p={p} />)}</div>
+    <p id="none" hidden>Nothing here yet. Tell us what you’d pair, and it could be next.</p>
+  </section>
+
+  <section class="wrap section"><Signup source="index" heading="New pairings every week" text="Get The Board and you’ll see new pairings before they hit the Index, plus the readers’ top-rated pick each month." /></section>
+  <Scores />
+  <script is:inline>
+    (function () {
+      var chips = document.querySelectorAll('.chip'), cards = document.querySelectorAll('.pcard');
+      chips.forEach(function (c) {
+        c.addEventListener('click', function () {
+          chips.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+          c.setAttribute('aria-pressed', 'true');
+          var f = c.dataset.f, shown = 0;
+          cards.forEach(function (card) {
+            var ok = f === 'all';
+            if (!ok) { var k = f.split(':')[0], v = f.slice(k.length + 1); ok = card.dataset[k] === v; }
+            card.hidden = !ok; if (ok) shown++;
+          });
+          document.getElementById('none').hidden = shown > 0;
+        });
+      });
+    })();
+  </script>
+</Base>

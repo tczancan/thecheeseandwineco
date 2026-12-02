@@ -1,0 +1,34 @@
+---
+const { source = 'site', heading = 'Get The Board', text = 'One email a week: a hot take, one useful thing, a quiz, and a note from the road between Sydney and Italy. No spam, unsubscribe any time.' } = Astro.props;
+---
+<div class="signup">
+  <p class="kicker">The newsletter</p>
+  <h2>{heading}</h2>
+  <p>{text}</p>
+  <form class="signup-form" data-source={source}>
+    <div class="row">
+      <input type="email" name="email" placeholder="Your email" required autocomplete="email" aria-label="Your email" />
+      <button class="btn" type="submit">Subscribe</button>
+    </div>
+    <label class="check"><input type="checkbox" name="consent" required /><span>I’m 18 or over and I’d like to receive The Board by email. I can unsubscribe at any time. See our <a href="/privacy/">privacy policy</a>.</span></label>
+    <p class="form-msg" aria-live="polite"></p>
+  </form>
+</div>
+<script is:inline>
+  document.querySelectorAll('.signup-form').forEach(function (f) {
+    if (f.dataset.bound) return; f.dataset.bound = '1';
+    f.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var msg = f.querySelector('.form-msg'), btn = f.querySelector('button');
+      btn.disabled = true; msg.textContent = 'Saving…';
+      try {
+        var r = await fetch('/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email: f.email.value, consent: f.consent.checked, source: f.dataset.source }) });
+        var d = await r.json();
+        msg.textContent = r.ok ? 'You’re on the list. The next Board lands in your inbox soon.' : (d.error || 'Something went wrong. Try again?');
+        if (r.ok) f.reset();
+      } catch (err) { msg.textContent = 'Something went wrong. Try again?'; }
+      btn.disabled = false;
+    });
+  });
+</script>

@@ -1,0 +1,23 @@
+---
+import Base from './Base.astro';
+import Signup from '../components/Signup.astro';
+const { frontmatter } = Astro.props;
+const date = new Date(frontmatter.date + 'T12:00:00+11:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Sydney' });
+---
+<Base title={frontmatter.title} description={frontmatter.description} tint={frontmatter.tint}>
+  <div class="band"><div class="narrow" style="padding:56px 24px 40px">
+    <p class="kicker">{frontmatter.pillar}</p>
+    <h1>{frontmatter.title}</h1>
+    <p style="font-size:1.15rem;margin:0">{frontmatter.description}</p>
+  </div></div>
+  <article class="article narrow">
+    <p class="byline">By Tiago · {date}</p>
+    <slot />
+    {frontmatter.sources && (
+      <div class="sources"><strong>Checked against</strong><ul>
+        {frontmatter.sources.map((s) => <li><a href={s.url}>{s.label}</a></li>)}
+      </ul></div>
+    )}
+  </article>
+  <div class="narrow" style="margin-bottom:48px"><Signup source={`article:${frontmatter.slug}`} /></div>
+</Base>

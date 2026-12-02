@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import PairingCard from '../components/PairingCard.astro';
+import Signup from '../components/Signup.astro';
+import Scores from '../components/Scores.astro';
+import { pairings } from '../data/pairings.js';
+const posts = Object.values(import.meta.glob('./journal/*.md', { eager: true }))
+  .map((m) => ({ ...m.frontmatter, url: m.url }))
+  .sort((a, b) => b.date.localeCompare(a.date));
+const featured = pairings.find((p) => p.slug === 'rutherglen-muscat-gorgonzola-dolce');
+const six = pairings.slice(0, 6);
+---
+<Base>
+  <div class="band">
+    <section class="wrap hero">
+      <div>
+        <p class="kicker">Cheese and wine, from Australia to Italy</p>
+        <h1>Every pairing starts <em>with</em> a place.</h1>
+        <p class="lede">Honest pairings, cheese myths, quizzes and the producers behind it all. Rated by readers, never by whoever pays.</p>
+        <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
+          <a class="btn" href="/pairing-index/">Explore the Pairing Index</a>
+          <a class="btn btn-ghost" href="/newsletter/">Get The Board</a>
+        </p>
+      </div>
+      <img class="lockup" src="/brand/lockup_dark.webp" alt="The Cheese & Wine Co" width="360" height="532" />
+    </section>
+  </div>
+
+  <section class="wrap section">
+    <p class="rule-title">Pairing of the week</p>
+    <div class={`card t-${featured.tint}`} style="min-height:0;padding:40px;margin-top:24px">
+      <span class="meta">{featured.wineRegion} · {featured.cheeseOrigin}</span>
+      <h2>{featured.wine} <em>with</em> {featured.cheese}</h2>
+      <p style="max-width:40em">{featured.why}</p>
+      <p><a class="btn" href={`/pairing-index/${featured.slug}/`}>Rate this pairing</a></p>
+    </div>
+  </section>
+
+  <section class="wrap section" style="padding-top:0">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px">
+      <div><p class="kicker">The Pairing Index</p><h2 style="margin:0">What readers love <em>with</em> what</h2></div>
+      <a href="/pairing-index/">See all {pairings.length} pairings →</a>
+    </div>
+    <div class="grid">{six.map((p) => <PairingCard p={p} />)}</div>
+  </section>
+
+  <section class="wrap section" style="padding-top:0">
+    <p class="kicker">From the journal</p>
+    <div class="grid">
+      {posts.slice(0, 3).map((a) => (
+        <a class={`card t-${a.tint}`} href={a.url}>
+          <span class="meta">{a.pillar}</span>
+          <h3>{a.title}</h3>
+          <p class="line">{a.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section" style="padding-top:0"><Signup source="home" /></section>
+  <Scores />
+</Base>
