@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import { producers, wineCategories, cheeseCategories } from '../data/producers.js';
+const groups = [
+  ...Object.entries(wineCategories).map(([k, v]) => ({ kind: 'wine', k, v })),
+  ...Object.entries(cheeseCategories).map(([k, v]) => ({ kind: 'cheese', k, v })),
+];
+---
+<Base title="Producers to know" description="Award-winning cheese and wine producers in Australia and Italy, chosen only on recent independent awards. Nobody pays to be listed." tint="sage">
+  <div class="band"><div class="wrap" style="padding:56px 24px 40px">
+    <p class="kicker">Producers to know</p>
+    <h1>The best, <em>by</em> independent verdict.</h1>
+    <p style="max-width:42em;font-size:1.15rem">We don’t decide who’s “best” by who asks or who pays. A producer appears here only for a recent win at an independent, recognised award or competition, and we link the source. We refresh the list as new results land.</p>
+    <p class="small">Australian wine: Halliday Wine Companion Awards. Italian wine: Gambero Rosso, Vini d’Italia. Cheese: Australian Grand Dairy Awards, World Cheese Awards and the International Cheese &amp; Dairy Awards. Last checked 2 December 2026.</p>
+  </div></div>
+  <section class="wrap section-sm">
+    {groups.map((g) => {
+      const list = producers.filter((p) => p.kind === g.kind && p.cat === g.k);
+      if (!list.length) return null;
+      return (
+        <div style="margin-bottom:36px">
+          <p class="rule-title">{g.kind === 'wine' ? 'Wine' : 'Cheese'}: {g.v}</p>
+          <div class="grid" style="margin-top:18px">
+            {list.map((p) => (
+              <div class={`card ${p.country === 'Italy' ? 't-sage' : 't-blush'}`} style="min-height:0">
+                <span class="meta">{p.country} · {p.region}</span>
+                <h3>{p.producer}</h3>
+                <p style="margin:0 0 8px">{p.product}</p>
+                <p class="line small">{p.award}. {p.sources.map((s, i) => <><a href={s.url} rel="noopener">Source{p.sources.length > 1 ? ` ${i + 1}` : ''}</a>{i < p.sources.length - 1 ? ' · ' : ''}</>)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    })}
+    <p class="small">Spotted a result we’ve missed, or a producer who has won since? Email <a href="mailto:thecrew@thecheeseandwineco.com">thecrew@thecheeseandwineco.com</a>.</p>
+  </section>
+</Base>

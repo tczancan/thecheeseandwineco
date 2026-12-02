@@ -1,0 +1,164 @@
+---
+import Base from '../../layouts/Base.astro';
+import Signup from '../../components/Signup.astro';
+import { cheeses, wines, extras } from '../../data/catalogue.js';
+import { pairings } from '../../data/pairings.js';
+const data = {
+  cheeses, wines, extras,
+  pairings: Object.fromEntries(pairings.map((p) => [p.slug, { wine: p.wine, cheese: p.cheese, tint: p.tint }])),
+};
+---
+<Base title="Board Builder" description="Tell us who's coming and we'll build the board: three to five cheeses, how much of each, what to serve alongside and the wines to pour." tint="blush">
+  <div class="band"><div class="wrap" style="padding:56px 24px 40px">
+    <p class="kicker">Tool · Board Builder</p>
+    <h1>The perfect board, <em>and</em> what to pour.</h1>
+    <p style="max-width:40em;font-size:1.15rem">Answer four questions. You’ll get the cheeses, how much of each to buy, what goes beside them and the wines that match, all built on reader-rated pairings.</p>
+  </div></div>
+
+  <section class="wrap section-sm">
+    <form id="bb" class="tool-grid">
+      <fieldset>
+        <legend>How many people?</legend>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Fewer">−</button><output id="guests">6</output><button type="button" data-step="1" aria-label="More">+</button></div>
+      </fieldset>
+      <fieldset>
+        <legend>Is the board…</legend>
+        <label class="pick"><input type="radio" name="occ" value="50" checked /> <span>Before dinner</span></label>
+        <label class="pick"><input type="radio" name="occ" value="100" /> <span>The whole meal</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Your crowd</legend>
+        <label class="pick"><input type="radio" name="mood" value="crowd" checked /> <span>Crowd-pleasers</span></label>
+        <label class="pick"><input type="radio" name="mood" value="bold" /> <span>Adventurous</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Lean towards</legend>
+        <label class="pick"><input type="radio" name="lean" value="Both" checked /> <span>Australia <em>and</em> Italy</span></label>
+        <label class="pick"><input type="radio" name="lean" value="Australia" /> <span>Australia</span></label>
+        <label class="pick"><input type="radio" name="lean" value="Italy" /> <span>Italy</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Leave out</legend>
+        <label class="pick"><input type="checkbox" name="noblue" /> <span>Blue cheese</span></label>
+        <label class="pick"><input type="checkbox" name="nogs" /> <span>Goat’s and sheep’s milk</span></label>
+      </fieldset>
+      <div style="align-self:end"><button class="btn" type="submit">Build my board</button></div>
+    </form>
+  </section>
+
+  <section class="wrap section-sm" id="result" hidden aria-live="polite">
+    <div class="result-card">
+      <p class="kicker" id="r-kicker"></p>
+      <h2 id="r-title"></h2>
+      <div class="result-cols">
+        <div>
+          <h3>The cheeses</h3>
+          <ol id="r-cheeses" class="clean"></ol>
+          <h3>Alongside</h3>
+          <p id="r-extras"></p>
+        </div>
+        <div>
+          <h3>To pour</h3>
+          <div id="r-wines"></div>
+          <p class="small">Serve water alongside, and enjoy responsibly.</p>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="btn" type="button" id="copy">Copy shopping list</button>
+        <button class="btn btn-ghost" type="button" onclick="window.print()">Print</button>
+        <a class="btn btn-ghost" href="/tools/find-your-match/">Find your match →</a>
+      </div>
+      <p class="small" id="copied" aria-live="polite"></p>
+      <h3 style="margin-top:28px">Five rules we built it on</h3>
+      <ol class="small" style="padding-left:1.2em">
+        <li>Three textures: soft, firm and bold.</li>
+        <li>Out of the fridge an hour early (soft cheeses a little less).</li>
+        <li>Something sweet, something salty.</li>
+        <li>Plenty of crunch, kept away from anything wet.</li>
+        <li>One knife per cheese. <a href="/journal/cheese-board-for-six/">The full guide</a>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap section"><Signup source="board-builder" heading="A new board idea every month" text="Get The Board for seasonal boards, new pairings and the readers’ favourite each month." /></section>
+
+  <script type="application/json" id="bb-data" set:html={JSON.stringify(data)} />
+  <script is:inline>
+    (function () {
+      var D = JSON.parse(document.getElementById('bb-data').textContent);
+      var f = document.getElementById('bb'), out = document.getElementById('guests'), guests = 6;
+      f.querySelectorAll('[data-step]').forEach(function (b) {
+        b.addEventListener('click', function () { guests = Math.min(30, Math.max(2, guests + Number(b.dataset.step))); out.textContent = guests; });
+      });
+      function pick(list, pref) { // prefer the lean country, then 'Anywhere', then anything
+        return list.find(function (c) { return c.country === pref; }) || list.find(function (c) { return c.country === 'Anywhere'; }) || list[0];
+      }
+      var lastList = '';
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var per = Number(f.occ.value), mood = f.mood.value, lean = f.lean.value;
+        var noblue = f.noblue.checked, nogs = f.nogs.checked;
+        var n = guests <= 8 ? 3 : guests <= 14 ? 4 : 5;
+        var pool = D.cheeses.filter(function (c) {
+          if (noblue && c.cat === 'blue') return false;
+          if (nogs && (c.milk === 'Goat' || c.milk === 'Sheep')) return false;
+          if (mood === 'crowd' && !c.crowd) return false;
+          return true;
+        });
+        if (mood === 'bold') pool.sort(function (a, b) { return (a.crowd ? 1 : 0) - (b.crowd ? 1 : 0); });
+        var order = ['soft', 'firm', 'bold', 'firm', 'soft'], chosen = [], used = {};
+        // Alternate countries when leaning both, so the board tells a two-country story.
+        var flip = ['Australia', 'Italy'], fi = 0;
+        order.slice(0, n).forEach(function (role) {
+          var cand = pool.filter(function (c) { return c.role === role && !used[c.id]; });
+          if (!cand.length) cand = pool.filter(function (c) { return !used[c.id]; });
+          if (!cand.length) return;
+          var pref = lean === 'Both' ? flip[fi++ % 2] : lean;
+          var c = pick(cand, pref); used[c.id] = 1; chosen.push(c);
+        });
+        var grams = Math.round((per * guests) / chosen.length / 10) * 10;
+        // Wines: take each cheese's first wine style, keep the two most useful, distinct styles.
+        var tally = {};
+        chosen.forEach(function (c) { var w = c.wines[0]; tally[w] = (tally[w] || 0) + 1; });
+        var wineIds = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; }).slice(0, 2);
+        var wineLines = wineIds.map(function (id) {
+          var w = D.wines.find(function (x) { return x.id === id; });
+          var which = lean === 'Italy' ? w.it : lean === 'Australia' ? w.au : 'Australia: ' + w.au + ' · Italy: ' + w.it;
+          var forC = chosen.filter(function (c) { return c.wines[0] === id; }).map(function (c) { return c.name; }).join(' and ');
+          return { w: w, which: which, forC: forC };
+        });
+        document.getElementById('r-kicker').textContent = 'Your board for ' + guests + ' · ' + (per === 100 ? 'the whole meal' : 'before dinner');
+        document.getElementById('r-title').textContent = chosen.length + ' cheeses, ' + (grams * chosen.length / 1000).toFixed(1).replace('.0', '') + ' kg in all';
+        var ol = document.getElementById('r-cheeses'); ol.innerHTML = '';
+        chosen.forEach(function (c) {
+          var li = document.createElement('li');
+          var p = c.pairing && D.pairings[c.pairing];
+          li.innerHTML = '<strong>' + c.name + '</strong> · about ' + grams + ' g<br><span class="small">' + c.note +
+            (p ? ' <a href="/pairing-index/' + c.pairing + '/">Best with ' + p.wine + ' →</a>' : '') + '</span>';
+          ol.appendChild(li);
+        });
+        var ex = {}; chosen.forEach(function (c) { (D.extras[c.role] || []).forEach(function (x) { ex[x] = 1; }); });
+        var exList = Object.keys(ex);
+        document.getElementById('r-extras').textContent = exList.join(', ').replace(/^./, function (m) { return m.toUpperCase(); }) + '.';
+        var wd = document.getElementById('r-wines'); wd.innerHTML = '';
+        wineLines.forEach(function (l) {
+          var d = document.createElement('div'); d.className = 'wine-pick';
+          d.innerHTML = '<p class="kicker" style="margin:0">' + l.w.name + '</p><p style="margin:.2em 0"><strong>' + l.which + '</strong></p>' +
+            '<p class="small" style="margin:0">For the ' + l.forC + '. ' + l.w.note +
+            (l.w.pairing ? ' <a href="/pairing-index/' + l.w.pairing + '/">See the pairing →</a>' : '') + '</p>' +
+            '<p class="small" style="margin:.4em 0 0"><a href="/tools/find-your-match/?wine=' + l.w.id + '">Award-winning producers →</a></p>';
+          wd.appendChild(d);
+        });
+        lastList = 'Cheese board for ' + guests + '\n' + chosen.map(function (c) { return '- ' + c.name + ', about ' + grams + ' g'; }).join('\n') +
+          '\n' + exList.map(function (x) { return '- ' + x; }).join('\n') + '\n- crackers and grissini\n' +
+          wineLines.map(function (l) { return '- Wine: ' + l.which; }).join('\n') + '\nfrom thecheeseandwineco.com';
+        var r = document.getElementById('result'); r.hidden = false; r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      document.getElementById('copy').addEventListener('click', function () {
+        var msg = document.getElementById('copied');
+        try { navigator.clipboard.writeText(lastList).then(function () { msg.textContent = 'Copied. Paste it into your notes.'; }, function () { msg.textContent = lastList; }); }
+        catch (e) { msg.textContent = lastList; }
+      });
+    })();
+  </script>
+</Base>

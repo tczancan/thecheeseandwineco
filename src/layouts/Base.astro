@@ -5,9 +5,9 @@ const fullTitle = title ? `${title} · The Cheese & Wine Co` : 'The Cheese & Win
 const path = Astro.url.pathname;
 const nav = [
   ['/pairing-index/', 'The Pairing Index'],
+  ['/tools/', 'Tools'],
   ['/journal/', 'Journal'],
   ['/quiz/', 'Quiz'],
-  ['/journal/our-story/', 'Our story'],
   ['/work-with-us/', 'Work with us'],
 ];
 ---
@@ -54,7 +54,7 @@ const nav = [
       </div>
       <div>
         <p class="kicker">The small print</p>
-        <p><a href="/standards/">How we choose and who pays</a><br /><a href="/privacy/">Privacy</a><br /><a href="/work-with-us/">Work with us</a></p>
+        <p><a href="/journal/our-story/">Our story</a><br /><a href="/producers/">Producers to know</a><br /><a href="/standards/">How we choose and who pays</a><br /><a href="/privacy/">Privacy</a><br /><a href="/work-with-us/">Work with us</a></p>
       </div>
     </div>
     <p class="foot-rule"><span>For adults 18+ · Enjoy responsibly · © Awesome Co Pty Ltd</span></p>
