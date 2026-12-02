@@ -32,7 +32,7 @@ const others = placeCountries.filter((c) => c !== country);
       <article class="place-full" id={p.id}>
         <p class="kicker">{p.region}{p.seasonal ? ` · ${p.seasonal}` : ''}</p>
         <h2>{p.name}</h2>
-        <div class="chips">{p.visit.map((v) => <span class="chip">{visitTypes[v]}</span>)}<span class="chip">{p.kind === 'both' ? 'Cheese and wine' : p.kind === 'cheese' ? 'Cheese' : 'Wine'}</span></div>
+        <div class="chips">{p.visit.map((v) => <span class="tag">{visitTypes[v]}</span>)}<span class="tag">{p.kind === 'both' ? 'Cheese and wine' : p.kind === 'cheese' ? 'Cheese' : 'Wine'}</span></div>
         <p style="max-width:44em">{p.what}</p>
         <p class="small" style="max-width:44em"><strong>Why it’s here:</strong> {p.why}</p>
         <p class="small" style="max-width:44em"><strong>Our tip:</strong> {p.tip}</p>

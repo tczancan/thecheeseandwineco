@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PairingCard from '../../components/PairingCard.astro';
+import Suggest from '../../components/Suggest.astro';
 import Scores from '../../components/Scores.astro';
 import Signup from '../../components/Signup.astro';
 import { pairings } from '../../data/pairings.js';
@@ -24,7 +25,11 @@ const styles = [...new Set(pairings.map((p) => p.wineStyle))];
       <button class="chip" aria-pressed="false" data-f="milk:Goat">Goat’s milk</button>
     </div>
     <div class="grid" id="pairs">{pairings.map((p) => <PairingCard p={p} />)}</div>
-    <p id="none" hidden>Nothing here yet. Tell us what you’d pair, and it could be next.</p>
+    <p id="none" hidden>Nothing here yet. <a href="#suggest">Tell us what you’d pair</a>, and it could be next.</p>
+  </section>
+
+  <section class="wrap section-sm" id="suggest">
+    <Suggest kind="pairing" heading="Suggest a pairing" intro="Got a cheese and wine pair you swear by? Tell us. We’ll check the facts, try it, and if it earns its place, it goes into the Index for readers to rate." nameLabel="The wine (style, grape or region)" whereLabel="The cheese" whyLabel="Why does it work?" />
   </section>
 
   <section class="wrap section"><Signup source="index" heading="New pairings every week" text="Get The Board and you’ll see new pairings before they hit the Index, plus the readers’ top-rated pick each month." /></section>

@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import Signup from '../../components/Signup.astro';
+import { glossary, glossaryRegions } from '../../data/glossary.js';
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const items = glossary.map((g, i) => ({ ...g, id: 'term-' + i, hay: norm([g.term, ...(g.also || []), g.region, g.means].join(' ')) }));
+---
+<Base title="Label decoder" description="What the words on a wine or cheese label really mean, from DOCG and Gran Reserva to brut nature and 85% rules, checked against the regulators." tint="lilac">
+  <div class="band"><div class="wrap" style="padding:56px 24px 40px">
+    <p class="kicker">Tool · Label decoder</p>
+    <h1>What the label <em>actually</em> says.</h1>
+    <p style="max-width:42em;font-size:1.15rem">Type a word from a wine or cheese label. We’ll tell you what it legally means, in plain English, with the regulator or consortium that sets the rule.</p>
+  </div></div>
+
+  <section class="wrap section-sm">
+    <form class="place-filters" id="ld" onsubmit="return false" role="search">
+      <input type="text" name="q" placeholder="Try “brut”, “DOCG”, “Gran Reserva” or “LBV”" aria-label="Search label words" style="max-width:420px" autocomplete="off" />
+      <select name="region" aria-label="Where the wine or cheese is from">
+        <option value="">Everywhere</option>
+        {glossaryRegions.map((r) => <option value={r}>{r}</option>)}
+      </select>
+      <select name="kind" aria-label="Wine or cheese">
+        <option value="">Wine and cheese</option>
+        <option value="wine">Wine</option>
+        <option value="cheese">Cheese</option>
+      </select>
+      <span class="small" id="ld-count" aria-live="polite"></span>
+    </form>
+
+    <div class="grid" id="terms">
+      {items.map((g) => (
+        <article class="card t-lilac term" id={g.id} data-hay={g.hay} data-region={g.region} data-kind={g.kind}>
+          <span class="meta">{g.region}</span>
+          <h3>{g.term}</h3>
+          <p class="line">{g.means}</p>
+          <p class="small" style="margin-top:auto">Source: {g.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} rel="noopener">{s.label}</a></>)}</p>
+        </article>
+      ))}
+    </div>
+    <p class="small" id="ld-none" hidden>No match yet. <a href="mailto:thecrew@thecheeseandwineco.com?subject=Label%20decoder">Tell us the word</a> and we’ll look it up at the source.</p>
+    <p class="small" style="margin-top:20px">Rules change, and some differ by region (Rioja’s ageing rules aren’t the same as the rest of Spain’s, for example). We check every entry against the regulator, the consortium or the law, and review them once a year. Spotted something out of date? Email <a href="mailto:thecrew@thecheeseandwineco.com">thecrew@thecheeseandwineco.com</a>.</p>
+  </section>
+
+  <section class="wrap section"><Signup source="label-decoder" heading="One useful thing, every week" text="The Board decodes one label, one pairing and one producer worth knowing, every week." /></section>
+
+  <script is:inline>
+    (function () {
+      var f = document.getElementById('ld'), cards = document.querySelectorAll('#terms .term');
+      function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+      function run() {
+        var q = norm(f.q.value.trim()), r = f.region.value, k = f.kind.value, n = 0;
+        cards.forEach(function (c) {
+          var ok = (!q || c.dataset.hay.indexOf(q) >= 0) && (!r || c.dataset.region === r) && (!k || c.dataset.kind === k || c.dataset.kind === 'both');
+          c.hidden = !ok; if (ok) n++;
+        });
+        document.getElementById('ld-count').textContent = n + (n === 1 ? ' term' : ' terms');
+        document.getElementById('ld-none').hidden = n > 0;
+      }
+      f.addEventListener('input', run);
+      var q = new URLSearchParams(location.search).get('q'); if (q) f.q.value = q;
+      run();
+    })();
+  </script>
+</Base>

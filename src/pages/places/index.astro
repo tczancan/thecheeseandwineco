@@ -39,7 +39,7 @@ const pins = places.map((p) => ({ id: p.id, name: p.name, region: p.region, coun
           <span class="meta">{p.region} · {p.country}</span>
           <h3>{p.name}</h3>
           <p class="line">{p.what}</p>
-          <div class="chips">{p.visit.map((v) => <span class="chip">{visitTypes[v]}</span>)}{p.seasonal && <span class="chip">Seasonal</span>}</div>
+          <div class="chips">{p.visit.map((v) => <span class="tag">{visitTypes[v]}</span>)}{p.seasonal && <span class="tag">Seasonal</span>}</div>
           <p class="score" data-score={`place-${p.id}`}>Been? Rate it</p>
         </a>
       ))}
