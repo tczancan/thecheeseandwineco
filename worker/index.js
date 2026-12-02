@@ -3,6 +3,7 @@
 //   POST /api/subscribe  { email, consent, source }
 //   POST /api/vote       { slug, vote: 'love' | 'fine' | 'swap' }
 //   GET  /api/scores[?slug=]
+//   POST /api/suggest    { kind: 'place' | 'pairing', name, where, url, why }  (stored for review, never auto-published)
 //   POST /api/board      { email, consent, board: { title, cheeses, wines, extras } } -> beehiiv "Email me my board" automation
 // Schema: see worker/schema.sql.
 
@@ -138,6 +139,26 @@ export default {
         console.log('board email error', String(e));
         return json({ error: 'We couldn’t send it just now. Copy or print your board instead.' }, 502);
       }
+    }
+
+    if (pathname === '/api/suggest' && request.method === 'POST') {
+      if (!sameOrigin(request)) return json({ error: 'Not allowed.' }, 403);
+      const body = await readJson(request, 3000);
+      if (!body) return json({ error: 'Invalid request.' }, 400);
+      if (body.company) return json({ ok: true }); // honeypot: quietly drop bots
+      const kind = ['place', 'pairing'].includes(body.kind) ? body.kind : null;
+      const s = { name: clean(body.name, 120), where: clean(body.where, 120), url: clean(body.url, 300), why: clean(body.why, 600) };
+      if (!kind || !s.name || !s.where || !s.why) return json({ error: 'Please fill in the required boxes.' }, 400);
+      if (s.url && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(s.url)) s.url = '';
+      const voter = await hashIp(request, env);
+      const { results } = await env.DB.prepare(
+        `SELECT COUNT(*) AS n FROM suggestions WHERE voter = ? AND created_at > datetime('now', '-1 day')`
+      ).bind(voter).all();
+      if ((results[0]?.n || 0) >= 5) return json({ error: 'Thanks for all the ideas! Try again tomorrow.' }, 429);
+      await env.DB.prepare(
+        `INSERT INTO suggestions (kind, name, location, url, why, country, voter, created_at, status) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), 'new')`
+      ).bind(kind, s.name, s.where, s.url || null, s.why, request.cf?.country || null, voter).run();
+      return json({ ok: true });
     }
 
     if (pathname === '/api/vote' && request.method === 'POST') {

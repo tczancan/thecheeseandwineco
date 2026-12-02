@@ -28,3 +28,18 @@ CREATE TABLE IF NOT EXISTS board_sends (
 );
 
 CREATE INDEX IF NOT EXISTS board_sends_time ON board_sends (created_at);
+
+CREATE TABLE IF NOT EXISTS suggestions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL CHECK (kind IN ('place', 'pairing')),
+  name TEXT NOT NULL,
+  location TEXT NOT NULL,
+  url TEXT,
+  why TEXT NOT NULL,
+  country TEXT,
+  voter TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'new'
+);
+
+CREATE INDEX IF NOT EXISTS suggestions_time ON suggestions (created_at);

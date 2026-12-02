@@ -1,0 +1,111 @@
+---
+import Base from '../../layouts/Base.astro';
+import PairingCard from '../../components/PairingCard.astro';
+import Scores from '../../components/Scores.astro';
+import { places, visitTypes, slugify, placeCountries } from '../../data/places.js';
+import { pairings } from '../../data/pairings.js';
+import { producers } from '../../data/producers.js';
+import { wines } from '../../data/catalogue.js';
+
+export function getStaticPaths() {
+  return placeCountries.map((c) => ({ params: { country: slugify(c) }, props: { country: c } }));
+}
+const { country } = Astro.props;
+const here = places.filter((p) => p.country === country);
+const slugs = new Set(here.flatMap((p) => p.pairings));
+const related = pairings.filter((p) => slugs.has(p.slug) || p.wineCountry === country || (p.cheeseOrigin || '').includes(country));
+const makers = producers.filter((p) => p.country === country);
+const hasWine = here.some((p) => p.kind !== 'cheese');
+const styleName = (id) => (wines.find((w) => w.id === id) || {}).name;
+const tintFor = (k) => (k === 'cheese' ? 'sage' : k === 'wine' ? 'blush' : 'med');
+const others = placeCountries.filter((c) => c !== country);
+---
+<Base title={`Places to visit: ${country}`} description={`Cheese and wine places to visit in ${country}, checked against their official sites, with the pairings and award-winning producers to match.`} tint={tintFor(here[0].kind)}>
+  <div class="band"><div class="wrap" style="padding:56px 24px 40px">
+    <p class="kicker"><a href="/places/">Places</a> · {country}</p>
+    <h1>{country}</h1>
+    <p style="max-width:42em;font-size:1.1rem">{here.length === 1 ? 'One place' : `${here.length} places`} to visit, the pairings they inspire{makers.length ? ', and award-winning producers to look for' : ''}.</p>
+  </div></div>
+
+  <section class="wrap section-sm">
+    {here.map((p) => (
+      <article class="place-full" id={p.id}>
+        <p class="kicker">{p.region}{p.seasonal ? ` · ${p.seasonal}` : ''}</p>
+        <h2>{p.name}</h2>
+        <div class="chips">{p.visit.map((v) => <span class="chip">{visitTypes[v]}</span>)}<span class="chip">{p.kind === 'both' ? 'Cheese and wine' : p.kind === 'cheese' ? 'Cheese' : 'Wine'}</span></div>
+        <p style="max-width:44em">{p.what}</p>
+        <p class="small" style="max-width:44em"><strong>Why it’s here:</strong> {p.why}</p>
+        <p class="small" style="max-width:44em"><strong>Our tip:</strong> {p.tip}</p>
+        <p><a class="btn" href={p.url} rel="noopener" target="_blank">Official site, hours and booking →</a></p>
+        {(p.pairings.length > 0 || p.styles.length > 0) && (
+          <p class="small">Taste it at home: {[
+            ...p.pairings.map((s) => pairings.find((y) => y.slug === s)).filter(Boolean).map((x) => ({ href: `/pairing-index/${x.slug}/`, text: `${x.wine} with ${x.cheese}` })),
+            ...p.styles.map((s) => ({ href: `/tools/find-your-match/?wine=${s}`, text: `${styleName(s)} producers` })),
+          ].map((l, i) => <>{i > 0 && ' · '}<a href={l.href}>{l.text}</a></>)}</p>
+        )}
+        <div class="vote" data-slug={`place-${p.id}`}>
+          <p class="small" style="margin:12px 0 6px"><strong>Been there?</strong></p>
+          <div class="vote-btns">
+            <button class="btn btn-ghost" data-v="love">Loved it</button>
+            <button class="btn btn-ghost" data-v="fine">It was fine</button>
+            <button class="btn btn-ghost" data-v="swap">I’d skip it</button>
+          </div>
+          <div class="vote-result small" aria-live="polite"></div>
+        </div>
+        <p class="small" style="margin-top:12px">Sources: {p.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} rel="noopener">{s.label}</a></>)}</p>
+      </article>
+    ))}
+    {hasWine && <div class="note-box" style="margin-top:8px"><strong>Tasting in a wine region?</strong> Book a tour or a driver, or take public transport, so nobody who’s tasting has to drive.</div>}
+  </section>
+
+  {related.length > 0 && (
+    <section class="wrap section-sm">
+      <p class="rule-title">Pairings to try</p>
+      <div class="grid" style="margin-top:24px">{related.map((r) => <PairingCard p={r} />)}</div>
+    </section>
+  )}
+
+  {makers.length > 0 && (
+    <section class="wrap section-sm">
+      <p class="rule-title">Producers to know in {country}</p>
+      <div class="grid" style="margin-top:24px">
+        {makers.slice(0, 9).map((m) => (
+          <div class="prod">
+            <p class="kicker" style="margin:0">{m.region && m.region !== m.country ? m.region : m.kind === 'wine' ? 'Wine' : 'Cheese'}</p>
+            <p style="margin:.2em 0"><strong>{m.producer}</strong>, {m.product}</p>
+            <p class="small" style="margin:0">{m.award}. {m.sources.map((s) => <a href={s.url} rel="noopener">Source</a>)}</p>
+          </div>
+        ))}
+      </div>
+      <p class="small"><a href="/producers/">All producers to know →</a></p>
+    </section>
+  )}
+
+  <section class="wrap section-sm">
+    <p class="small">More places: {others.map((c, i) => <>{i > 0 && ' · '}<a href={`/places/${slugify(c)}/`}>{c}</a></>)}</p>
+    <p class="small">Opening times and prices change, so we don’t list them. Please check the official site before you go.</p>
+  </section>
+
+  <Scores />
+  <script is:inline>
+    document.querySelectorAll('.vote[data-slug]').forEach(function (box) {
+      var slug = box.dataset.slug, out = box.querySelector('.vote-result'), voted = null;
+      function show(d) {
+        if (!d || !d.total) { out.textContent = 'Be the first to rate it.'; return; }
+        var pct = function (n) { return Math.round(100 * n / d.total); };
+        out.textContent = pct(d.love) + '% loved it · ' + pct(d.fine) + '% found it fine · ' + pct(d.swap) + '% would skip it · ' + d.total + (d.total === 1 ? ' rating' : ' ratings');
+      }
+      function lock(v) { box.querySelectorAll('button').forEach(function (b) { b.disabled = true; b.className = b.dataset.v === v ? 'btn' : 'btn btn-ghost'; }); }
+      try { voted = localStorage.getItem('tcwc-vote-' + slug); } catch (e) {}
+      if (voted) lock(voted);
+      fetch('/api/scores?slug=' + slug).then(function (r) { return r.json(); }).then(show).catch(function () {});
+      box.addEventListener('click', function (e) {
+        var v = e.target.dataset && e.target.dataset.v; if (!v || voted) return;
+        lock(v); voted = v;
+        fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug, vote: v }) })
+          .then(function (r) { return r.json(); }).then(function (d) { try { localStorage.setItem('tcwc-vote-' + slug, v); } catch (e) {} show(d); })
+          .catch(function () { out.textContent = 'Could not save your rating. Try again later.'; });
+      });
+    });
+  </script>
+</Base>

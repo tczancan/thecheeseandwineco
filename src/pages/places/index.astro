@@ -1,0 +1,111 @@
+---
+import Base from '../../layouts/Base.astro';
+import Suggest from '../../components/Suggest.astro';
+import { places, visitTypes, slugify, placeCountries } from '../../data/places.js';
+const tintFor = (k) => (k === 'cheese' ? 'sage' : k === 'wine' ? 'blush' : 'med');
+const countries = [...placeCountries].sort((a, b) => (a === 'Australia' ? -1 : b === 'Australia' ? 1 : a === 'Italy' ? -1 : b === 'Italy' ? 1 : a.localeCompare(b)));
+const pins = places.map((p) => ({ id: p.id, name: p.name, region: p.region, country: p.country, kind: p.kind, visit: p.visit, lat: p.lat, lng: p.lng, href: `/places/${slugify(p.country)}/#${p.id}` }));
+---
+<Base title="Places" description="Cheese and wine you can visit around the world: dairies, cellars, markets and wine regions, each checked against its official site." tint="med">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+  <div class="band"><div class="wrap" style="padding:56px 24px 40px">
+    <p class="kicker">Places</p>
+    <h1>Go and see it made, <em>and</em> taste it where it’s from.</h1>
+    <p style="max-width:44em;font-size:1.15rem">{places.length} places in {placeCountries.length} countries: dairies, cellars, markets and wine regions that welcome visitors. Each one is run by its maker or a recognised body, checked against its official site, and linked to the pairings it inspires. Nobody pays to be listed.</p>
+  </div></div>
+
+  <section class="wrap section-sm">
+    <form class="place-filters" id="pf" onsubmit="return false">
+      <select name="country" aria-label="Country">
+        <option value="">Every country</option>
+        {countries.map((c) => <option value={c}>{c}</option>)}
+      </select>
+      <select name="kind" aria-label="Cheese or wine">
+        <option value="">Cheese and wine</option>
+        <option value="cheese">Cheese</option>
+        <option value="wine">Wine</option>
+      </select>
+      <select name="visit" aria-label="Kind of visit">
+        <option value="">Any kind of visit</option>
+        {Object.entries(visitTypes).map(([k, v]) => <option value={k}>{v}</option>)}
+      </select>
+      <span class="small" id="pf-count" aria-live="polite"></span>
+    </form>
+    <div id="map" role="region" aria-label="Map of places"></div>
+
+    <div class="grid" id="place-list">
+      {places.map((p) => (
+        <a class={`card place-card t-${tintFor(p.kind)}`} href={`/places/${slugify(p.country)}/#${p.id}`} data-country={p.country} data-kind={p.kind} data-visit={p.visit.join(' ')}>
+          <span class="meta">{p.region} · {p.country}</span>
+          <h3>{p.name}</h3>
+          <p class="line">{p.what}</p>
+          <div class="chips">{p.visit.map((v) => <span class="chip">{visitTypes[v]}</span>)}{p.seasonal && <span class="chip">Seasonal</span>}</div>
+          <p class="score" data-score={`place-${p.id}`}>Been? Rate it</p>
+        </a>
+      ))}
+    </div>
+    <p class="small" style="margin-top:20px">Opening times and prices change, so we don’t list them: every place links to its official site. Map pins are approximate. <a href="/standards/">Our standards</a>.</p>
+  </section>
+
+  <section class="wrap section-sm">
+    <div class="note-box"><strong>Visiting a wine region?</strong> Book a tour or a driver, or take the train, so nobody who’s tasting has to drive. Spit buckets are there for a reason, and water is always welcome.</div>
+  </section>
+
+  <section class="wrap section">
+    <Suggest kind="place" heading="Suggest a place" intro="Know a dairy, cellar or market that welcomes visitors and deserves to be here? Tell us. If it checks out, we’ll add it." />
+  </section>
+
+  <script type="application/json" id="pins" set:html={JSON.stringify(pins)} />
+  <script is:inline src="/vendor/leaflet/leaflet.js"></script>
+  <script is:inline>
+    (function () {
+      var P = JSON.parse(document.getElementById('pins').textContent);
+      var f = document.getElementById('pf'), cards = document.querySelectorAll('#place-list .place-card');
+      var map = null, layer = null;
+      if (window.L) {
+        map = L.map('map', { scrollWheelZoom: false, worldCopyJump: true }).setView([20, 40], 2);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+        layer = L.layerGroup().addTo(map);
+      } else document.getElementById('map').hidden = true;
+      var colour = { cheese: '#56632F', wine: '#7B1E34', both: '#2F5D7C' };
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      function match(p, c, k, v) {
+        return (!c || p.country === c) && (!k || p.kind === k || p.kind === 'both') && (!v || p.visit.indexOf(v) >= 0);
+      }
+      function run() {
+        var c = f.country.value, k = f.kind.value, v = f.visit.value, n = 0, pts = [];
+        cards.forEach(function (el) {
+          var p = { country: el.dataset.country, kind: el.dataset.kind, visit: el.dataset.visit.split(' ') };
+          var ok = match(p, c, k, v); el.hidden = !ok; if (ok) n++;
+        });
+        document.getElementById('pf-count').textContent = n + (n === 1 ? ' place' : ' places');
+        if (!layer) return;
+        layer.clearLayers();
+        P.filter(function (p) { return match(p, c, k, v); }).forEach(function (p) {
+          L.circleMarker([p.lat, p.lng], { radius: 8, color: '#393738', weight: 1.5, fillColor: colour[p.kind], fillOpacity: .9 })
+            .bindPopup('<strong>' + esc(p.name) + '</strong><br>' + esc(p.region) + ', ' + esc(p.country) + '<br><a href="' + p.href + '">More →</a>')
+            .addTo(layer);
+          pts.push([p.lat, p.lng]);
+        });
+        if (pts.length > 1) map.fitBounds(pts, { padding: [40, 40], maxZoom: 8 });
+        else if (pts.length === 1) map.setView(pts[0], 8);
+      }
+      f.addEventListener('change', run);
+      var q = new URLSearchParams(location.search);
+      ['country', 'kind', 'visit'].forEach(function (k) { if (q.get(k)) f[k].value = q.get(k); });
+      run();
+    })();
+  </script>
+  <script is:inline>
+    (async function () {
+      try {
+        var r = await fetch('/api/scores'); if (!r.ok) return; var s = await r.json();
+        document.querySelectorAll('[data-score^="place-"]').forEach(function (el) {
+          var v = s[el.getAttribute('data-score')];
+          if (v && v.total >= 5) el.textContent = Math.round(100 * v.love / v.total) + '% of ' + v.total + ' visitors loved it';
+          else if (v && v.total > 0) el.textContent = v.total + (v.total === 1 ? ' rating' : ' ratings') + ' so far';
+        });
+      } catch (e) {}
+    })();
+  </script>
+</Base>

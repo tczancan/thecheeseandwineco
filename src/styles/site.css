@@ -178,3 +178,23 @@ ol.clean { padding-left: 1.2em; } ol.clean li { margin-bottom: 12px; }
 .mail-board .check { margin-top: 12px; }
 @media print { .mail-board { display: none !important; } }
 .mail-row input { flex: 1 1 220px; width: auto; }
+
+/* Places */
+#map { height: 460px; border-radius: 20px; margin: 8px 0 24px; z-index: 0; }
+#map .leaflet-tile-pane { filter: grayscale(.7) contrast(.95) brightness(1.04); }
+.place-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.place-filters select { width: auto; }
+.place-card { border-radius: 18px; padding: 20px 22px; }
+.place-card h3 { margin: .2em 0 .3em; }
+.place-card .why { font-size: .9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chip { font: 600 .7rem var(--sans); letter-spacing: .12em; text-transform: uppercase; background: #fff; border-radius: 999px; padding: 4px 10px; }
+.place-full { border-top: 1px solid rgba(57,55,56,.15); padding: 28px 0; }
+.note-box { background: #fff; border-radius: 14px; padding: 14px 18px; font-size: .9rem; }
+.suggest { background: var(--tint, #f6f2f1); border-radius: 22px; padding: 32px; max-width: 760px; }
+.suggest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.suggest-grid label { display: grid; gap: 6px; font-size: .85rem; }
+.suggest-grid .wide { grid-column: 1 / -1; }
+.suggest textarea { border-radius: 16px; }
+.suggest .hp { position: absolute; left: -9999px; }
+@media (max-width: 620px) { .suggest-grid { grid-template-columns: 1fr; } #map { height: 340px; } }
