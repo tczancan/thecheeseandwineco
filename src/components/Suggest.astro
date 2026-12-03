@@ -1,6 +1,6 @@
 ---
 // Reader suggestions (places now, pairings later). Posts to /api/suggest; nothing is published automatically.
-const { kind = 'place', heading = 'Suggest a place', intro = '', nameLabel = 'Name of the place', whereLabel = 'Town and country', whyLabel = 'Why should we list it?' } = Astro.props;
+const { kind = 'place', optionalWhy = kind.includes('question'), heading = 'Suggest a place', intro = '', nameLabel = 'Name of the place', whereLabel = 'Town and country', whyLabel = 'Why should we list it?' } = Astro.props;
 ---
 <form class="suggest" data-kind={kind} novalidate>
   <h2>{heading}</h2>
@@ -8,12 +8,12 @@ const { kind = 'place', heading = 'Suggest a place', intro = '', nameLabel = 'Na
   <div class="suggest-grid">
     <label>{nameLabel}<input type="text" name="name" maxlength="120" required /></label>
     <label>{whereLabel}<input type="text" name="where" maxlength="120" required /></label>
-    <label>Official website (optional)<input type="text" name="url" maxlength="300" inputmode="url" placeholder="https://" /></label>
-    <label class="wide">{whyLabel}<textarea name="why" maxlength="600" rows="3" required></textarea></label>
+    <label hidden={optionalWhy}>Official website (optional)<input type="text" name="url" maxlength="300" inputmode="url" placeholder="https://" /></label>
+    <label class="wide">{whyLabel}<textarea name="why" maxlength="600" rows="3" required={!optionalWhy}></textarea></label>
     <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
   </div>
-  <p class="small">We check every suggestion against its official site before anything goes up, and nobody can pay to be listed. Please don’t include personal details.</p>
-  <button class="btn" type="submit">Send suggestion</button>
+  {!kind.includes('question') && <p class="small">We check every suggestion against its official site before anything goes up, and nobody can pay to be listed. Please don’t include personal details.</p>}
+  <button class="btn" type="submit" style="margin-top:12px">{kind.includes('question') ? 'Send question' : 'Send suggestion'}</button>
   <p class="small suggest-msg" aria-live="polite"></p>
 </form>
 <script is:inline>
@@ -22,12 +22,13 @@ const { kind = 'place', heading = 'Suggest a place', intro = '', nameLabel = 'Na
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var msg = f.querySelector('.suggest-msg'), btn = f.querySelector('button');
-      if (!f.name.value.trim() || !f.where.value.trim() || !f.why.value.trim()) { msg.textContent = 'Please fill in the first, second and last boxes.'; return; }
+      var needWhy = f.why.hasAttribute('required');
+      if (!f.name.value.trim() || !f.where.value.trim() || (needWhy && !f.why.value.trim())) { msg.textContent = needWhy ? 'Please fill in the first, second and last boxes.' : 'Please fill in the first two boxes.'; return; }
       btn.disabled = true; msg.textContent = 'Sending…';
       fetch('/api/suggest', { method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ kind: f.dataset.kind, name: f.name.value, where: f.where.value, url: f.url.value, why: f.why.value, company: f.company.value }) })
         .then(function (r) { return r.json().then(function (d) { return [r.ok, d]; }); })
-        .then(function (x) { msg.textContent = x[0] ? 'Thank you. We’ll check it and add it if it fits.' : (x[1].error || 'Something went wrong.'); if (x[0]) f.reset(); })
+        .then(function (x) { msg.textContent = x[0] ? (f.dataset.kind.indexOf('question') >= 0 ? 'Thank you. Keep an eye on The Board.' : 'Thank you. We’ll check it and add it if it fits.') : (x[1].error || 'Something went wrong.'); if (x[0]) f.reset(); })
         .catch(function () { msg.textContent = 'Something went wrong. Try again later.'; })
         .finally(function () { btn.disabled = false; });
     });

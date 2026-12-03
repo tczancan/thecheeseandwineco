@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Suggest from '../components/Suggest.astro';
+---
+<Base title="Ask The Board" description="Send us your cheese and wine questions, or a question for a producer. We answer one in every issue of The Board." tint="blush">
+  <div class="band"><div class="wrap" style="padding:56px 24px 40px">
+    <p class="kicker">Ask The Board</p>
+    <h1>Ask us <em>anything</em> (about cheese and wine).</h1>
+    <p style="max-width:42em;font-size:1.15rem">Every issue of The Board answers one reader question. And every so often we put your questions to a producer, a cheesemaker or a winemaker somewhere in the world.</p>
+  </div></div>
+  <section class="wrap section-sm">
+    <Suggest kind="question" heading="A question for The Board" intro="What to serve, how to store it, what a label means, why a pairing works. We’ll pick one for each issue." nameLabel="Your question, in a line" whereLabel="Where you are (city or country)" whyLabel="Anything we should know?" />
+  </section>
+  <section class="wrap section-sm">
+    <Suggest kind="producer-question" heading="A question for a producer" intro="Who should we ask, and what? We’ll gather the best questions and put them to producers we feature. Nobody pays to be interviewed." nameLabel="Your question" whereLabel="Which producer, region or style?" whyLabel="Why do you want to know?" />
+  </section>
+  <section class="wrap section-sm"><p class="small">We use your question only to answer it. We may print it in The Board without your name. Please don’t include personal details. Prefer email? Reply to any issue of The Board.</p></section>
+</Base>

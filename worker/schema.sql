@@ -31,7 +31,7 @@ CREATE INDEX IF NOT EXISTS board_sends_time ON board_sends (created_at);
 
 CREATE TABLE IF NOT EXISTS suggestions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  kind TEXT NOT NULL CHECK (kind IN ('place', 'pairing')),
+  kind TEXT NOT NULL CHECK (kind IN ('place', 'pairing', 'question', 'producer-question')),
   name TEXT NOT NULL,
   location TEXT NOT NULL,
   url TEXT,

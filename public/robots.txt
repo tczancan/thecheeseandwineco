@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /rewards/
+Disallow: /guides/
+Disallow: /api/
+Disallow: /data/

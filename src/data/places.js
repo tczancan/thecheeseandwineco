@@ -8,7 +8,7 @@
 // visit: tour (guided or self-guided visit), tasting, museum, market, landscape (a region to explore)
 // pairings: Pairing Index slugs. styles: wine styles from catalogue.js.
 
-export const places = [
+const allPlaces = [
   // ── Italy
   { id: 'parmigiano-reggiano-dairies', name: 'Parmigiano Reggiano dairies', country: 'Italy', region: 'Emilia-Romagna and Mantova', kind: 'cheese', visit: ['tour', 'tasting'], lat: 44.698, lng: 10.631,
     what: 'Watch the cheesemakers at work in a working dairy, then taste Parmigiano Reggiano at different ages. Dairies across the production area open their doors, and the Consortium runs the bookings.',
@@ -145,6 +145,12 @@ export const places = [
     sources: [{ label: 'Tillamook: factory tour (official)', url: 'https://tillamook.com/cheese-factory/factory-tour.html' }, { label: 'Travel Oregon: Tillamook Creamery', url: 'https://traveloregon.com/things-to-do/eat-drink/artisan-producers/tillamook-creamery/' }],
     pairings: ['barossa-shiraz-aged-cheddar'], styles: ['red-bold'] },
 ];
+
+// First in The Board: give an item siteFrom: 'YYYY-MM-DD' and it reaches subscribers first, then the site
+// from that date (it appears at the first build on or after it). upcomingPlaces lists the held-back ones.
+const today = new Date().toISOString().slice(0, 10);
+export const places = allPlaces.filter((x) => !x.siteFrom || x.siteFrom <= today);
+export const upcomingPlaces = allPlaces.filter((x) => x.siteFrom && x.siteFrom > today);
 
 export const visitTypes = { tour: 'Tours', tasting: 'Tastings', museum: 'Museums', market: 'Markets', landscape: 'Regions to explore' };
 

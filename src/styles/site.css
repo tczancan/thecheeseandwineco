@@ -1,4 +1,7 @@
 [hidden] { display: none !important; }
+/* Brand fonts, served from our own site (no third-party font requests). SIL Open Font License. */
+@font-face { font-family: 'Jost'; src: url('/fonts/Jost.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Playfair Display'; src: url('/fonts/PlayfairDisplay-Italic.woff2') format('woff2'); font-weight: 400 900; font-style: italic; font-display: swap; }
 :root {
   --ink: #393738;
   --paper: #FBF7F5;
@@ -141,7 +144,7 @@ label.check input { margin-top: 4px; }
 
 /* Footer */
 .site-foot { border-top: 1px solid var(--rule); margin-top: 40px; padding: 48px 24px 24px; font-size: .92rem; }
-.foot-grid { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: 160px 1fr 1fr; gap: 32px; }
+.foot-grid { max-width: var(--wrap); margin: 0 auto; display: grid; grid-template-columns: 140px 1fr 1fr 1fr; gap: 32px; }
 @media (max-width: 700px) { .foot-grid { grid-template-columns: 1fr; } }
 .foot-rule { max-width: var(--wrap); margin: 32px auto 0; display: flex; align-items: center; gap: 16px; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 .foot-rule::before, .foot-rule::after { content: ''; flex: 1; height: 1px; background: var(--rule); }

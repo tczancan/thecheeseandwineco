@@ -4,7 +4,7 @@
 // Tints follow the brand kit: blush (reds, rosé), sage (Italian reds, pecorino, herbs),
 // med (whites, sparkling, summer), lilac (dessert wines, blue cheese).
 
-export const pairings = [
+const allPairings = [
   {
     slug: 'barossa-shiraz-aged-cheddar',
     wine: 'Barossa shiraz', grape: 'Shiraz', wineStyle: 'Red', wineRegion: 'Barossa Valley, SA', wineCountry: 'Australia',
@@ -192,6 +192,12 @@ export const pairings = [
     ],
   },
 ];
+
+// First in The Board: give an item siteFrom: 'YYYY-MM-DD' and it reaches subscribers first, then the site
+// from that date (it appears at the first build on or after it). upcomingPairings lists the held-back ones.
+const today = new Date().toISOString().slice(0, 10);
+export const pairings = allPairings.filter((x) => !x.siteFrom || x.siteFrom <= today);
+export const upcomingPairings = allPairings.filter((x) => x.siteFrom && x.siteFrom > today);
 
 export const tints = {
   blush: { bg: '#F3DAD4', accent: '#7B1E34', label: '#7A5E61', rule: '#E3BDB5' },

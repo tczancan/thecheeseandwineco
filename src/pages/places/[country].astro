@@ -28,6 +28,16 @@ const others = placeCountries.filter((c) => c !== country);
   </div></div>
 
   <section class="wrap section-sm">
+    <form class="mail-board" id="visit" data-country={slugify(country)} novalidate style="margin:0 0 24px">
+      <h3>Planning a trip? Email me the plan</h3>
+      <p class="small" style="margin-top:0">Three short emails over five days: the places in {country}, the pairings to try before you go, and the producers to look for when you’re there.</p>
+      <div class="mail-row">
+        <input type="email" name="email" placeholder="Your email" aria-label="Your email" autocomplete="email" required />
+        <button class="btn" type="submit">Send me the plan</button>
+      </div>
+      <label class="check"><input type="checkbox" name="consent" required /> <span>I’m of legal drinking age where I live (18+, or 21+ in the US). Send me this plan, and sign me up to The Board, our weekly email. I can unsubscribe at any time. <a href="/privacy/">Privacy</a>.</span></label>
+      <p class="small" id="visit-msg" aria-live="polite"></p>
+    </form>
     {here.map((p) => (
       <article class="place-full" id={p.id}>
         <p class="kicker">{p.region}{p.seasonal ? ` · ${p.seasonal}` : ''}</p>
@@ -87,6 +97,23 @@ const others = placeCountries.filter((c) => c !== country);
   </section>
 
   <Scores />
+  <script is:inline>
+    (function () {
+      var f = document.getElementById('visit'); if (!f) return;
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var msg = document.getElementById('visit-msg'), btn = f.querySelector('button');
+        if (!f.email.value.trim()) { msg.textContent = 'Add your email first.'; return; }
+        if (!f.consent.checked) { msg.textContent = 'Please tick the box to confirm.'; return; }
+        btn.disabled = true; msg.textContent = 'Sending…';
+        fetch('/api/visit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: f.email.value, consent: true, country: f.dataset.country }) })
+          .then(function (r) { return r.json().then(function (d) { return [r.ok, d]; }); })
+          .then(function (x) { msg.textContent = x[0] ? 'On its way. The first email lands in a minute or two.' : (x[1].error || 'Something went wrong.'); if (x[0]) f.reset(); })
+          .catch(function () { msg.textContent = 'Something went wrong. Try again later.'; })
+          .finally(function () { btn.disabled = false; });
+      });
+    })();
+  </script>
   <script is:inline>
     document.querySelectorAll('.vote[data-slug]').forEach(function (box) {
       var slug = box.dataset.slug, out = box.querySelector('.vote-result'), voted = null;

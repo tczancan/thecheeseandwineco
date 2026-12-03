@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import PairingCard from '../components/PairingCard.astro';
+import Signup from '../components/Signup.astro';
+import Scores from '../components/Scores.astro';
+import { pairAlongs } from '../data/pairalong.js';
+import { pairings } from '../data/pairings.js';
+const [now, ...past] = pairAlongs;
+const p = pairings.find((x) => x.slug === now.slug);
+---
+<Base title="Pair-along" description={`This month's pair-along: ${p.wine} with ${p.cheese}. Try it at home, rate it on the Pairing Index, and read the verdict in The Board.`} tint={p.tint}>
+  <div class="band"><div class="wrap" style="padding:56px 24px 40px">
+    <p class="kicker">Pair-along · {now.month}</p>
+    <h1>{now.headline}</h1>
+    <p style="max-width:42em;font-size:1.15rem">One pairing a month. Everyone tries it at home, wherever they are, and rates it on the Pairing Index. The verdict goes in The Board.</p>
+  </div></div>
+
+  <section class="wrap section-sm">
+    <div class="grid">
+      <PairingCard p={p} />
+      <div class="card" style="background:#fff">
+        <span class="meta">How it works</span>
+        <ol style="margin:.6em 0 0;padding-left:1.2em">
+          <li><p><strong>Find it.</strong> {now.swap}</p></li>
+          <li><p><strong>Try it.</strong> Take the cheese out of the fridge about an hour before, and pour with water on the table.</p></li>
+          <li><p><strong>Rate it.</strong> <a href={`/pairing-index/${p.slug}/#vote`}>Love it, it’s fine, or you’d swap it</a>. One vote each.</p></li>
+          <li><p><strong>Share it.</strong> Post your board in your Story and tag @thecheeseandwineco.</p></li>
+        </ol>
+      </div>
+    </div>
+    <p style="max-width:44em;margin-top:24px"><strong>Why this one:</strong> {now.why}</p>
+    <p class="small">{now.verdict}</p>
+  </section>
+
+  {past.length > 0 && (
+    <section class="wrap section-sm">
+      <p class="rule-title">Past pair-alongs</p>
+      <ul>{past.map((x) => { const q = pairings.find((y) => y.slug === x.slug); return q ? <li><a href={`/pairing-index/${q.slug}/`}>{x.month}: {q.wine} with {q.cheese}</a>{x.result && ` · ${x.result}`}</li> : null; })}</ul>
+    </section>
+  )}
+
+  <section class="wrap section"><Signup source="pair-along" heading="Get the verdict" text="The results of every pair-along, and next month's pairing, land in The Board first." /></section>
+  <Scores />
+</Base>

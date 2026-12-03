@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Signup from '../components/Signup.astro';
 ---
-<Base title="The Board, our newsletter" description="One email a week: a hot take, one useful thing, a quiz and a note from the road between Sydney and Italy." tint="blush">
+<Base title="The Board, our newsletter" description="One email a week: a hot take, one useful thing, a quiz and a postcard from Sydney, Italy and the world. Plus first looks, a monthly pair-along and free guides." tint="blush">
   <section class="narrow section">
     <p class="kicker">The Board</p>
     <h1>The best bit of cheese <em>and</em> wine, once a week.</h1>
@@ -11,9 +11,17 @@ import Signup from '../components/Signup.astro';
       <li><strong>The hot take.</strong> One opinion we’ll defend to the last cracker.</li>
       <li><strong>One useful thing.</strong> A pairing, a label decoded, a board idea.</li>
       <li><strong>The quiz.</strong> Answer next week.</li>
-      <li><strong>Postcard.</strong> A note from the road between Sydney and Italy, and the producers we meet on it.</li>
+      <li><strong>Postcard.</strong> A note from Sydney, Italy or somewhere else in the world, and the producers we meet on the way.</li>
     </ol>
-    <p>Subscribers see new pairings before they reach the Index, and the monthly readers’ favourite.</p>
+    <h2 style="font-size:1.4rem">What else you get</h2>
+    <ul>
+      <li><strong>First looks.</strong> New pairings, places and producer picks reach The Board a week before the website.</li>
+      <li><strong>The <a href="/pair-along/">pair-along</a>.</strong> One pairing a month, tried at home by readers everywhere. The verdict goes in The Board.</li>
+      <li><strong><a href="/ask/">Ask The Board</a>.</strong> We answer one reader question in every issue, and put your questions to producers.</li>
+      <li><strong>The <a href="/readers-index/">Readers’ Index</a>, every quarter.</strong> What readers loved most and least, and what moved.</li>
+      <li><strong>Free guides.</strong> This month: The Christmas Board, for a summer or a winter Christmas.</li>
+      <li><strong>Thank-yous for sharing.</strong> Refer a friend and get our label cheat sheet; refer three and get our fridge chart.</li>
+    </ul>
   </section>
   <section class="narrow" style="margin-bottom:48px"><Signup source="newsletter-page" /></section>
 </Base>

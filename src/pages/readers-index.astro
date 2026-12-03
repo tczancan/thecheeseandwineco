@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Signup from '../components/Signup.astro';
+import { pairings } from '../data/pairings.js';
+import { places, slugify } from '../data/places.js';
+const MIN = 5;
+const items = [
+  ...pairings.map((p) => ({ slug: p.slug, name: `${p.wine} with ${p.cheese}`, href: `/pairing-index/${p.slug}/`, group: p.wineCountry, type: 'pairing' })),
+  ...places.map((p) => ({ slug: `place-${p.id}`, name: p.name, href: `/places/${slugify(p.country)}/#${p.id}`, group: p.country, type: 'place' })),
+];
+---
+<Base title="The Readers’ Index" description="What our readers love most, and least: the Pairing Index and Places, ranked by reader votes." tint="sage">
+  <div class="band"><div class="wrap" style="padding:56px 24px 40px">
+    <p class="kicker">The Readers’ Index</p>
+    <h1>Ranked by you, <em>and</em> nobody else.</h1>
+    <p style="max-width:42em;font-size:1.15rem">Every pairing and place, ranked by the share of readers who loved it. A pairing or place needs at least {MIN} votes to be ranked, and scores can never be bought. Every quarter, The Board reports what moved.</p>
+  </div></div>
+  <section class="wrap section-sm">
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+      <div><p class="rule-title">Most loved pairings</p><ol id="top-pairing" class="rank"></ol></div>
+      <div><p class="rule-title">Most loved places</p><ol id="top-place" class="rank"></ol></div>
+      <div><p class="rule-title">The ones you’d swap</p><ol id="swap" class="rank"></ol></div>
+    </div>
+    <p class="small" id="ri-note">Loading the votes…</p>
+    <p class="rule-title" style="margin-top:32px">By country</p>
+    <div id="by-country" class="grid"></div>
+  </section>
+  <section class="wrap section"><Signup source="readers-index" heading="The quarterly verdict" text="Every quarter, The Board reports the biggest movers in the Readers’ Index." /></section>
+  <script type="application/json" id="ri-items" set:html={JSON.stringify(items)} />
+  <script is:inline>
+    (async function () {
+      var MIN = 5, items = JSON.parse(document.getElementById('ri-items').textContent), s = {};
+      try { var r = await fetch('/api/scores'); if (r.ok) s = await r.json(); } catch (e) {}
+      function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      var rated = items.map(function (i) { var v = s[i.slug] || { total: 0, love: 0, swap: 0 }; return Object.assign({}, i, { total: v.total || 0, love: v.love || 0, swap: v.swap || 0 }); });
+      var ranked = rated.filter(function (i) { return i.total >= MIN; });
+      function li(i, field, word) { return '<li><a href="' + i.href + '">' + esc(i.name) + '</a> <span class="small">' + Math.round(100 * i[field] / i.total) + '% ' + word + ' · ' + i.total + ' votes</span></li>'; }
+      function fill(id, list, field, word) {
+        document.getElementById(id).innerHTML = list.length ? list.slice(0, 5).map(function (i) { return li(i, field, word); }).join('') : '<li class="small">Not enough votes yet.</li>';
+      }
+      fill('top-pairing', ranked.filter(function (i) { return i.type === 'pairing'; }).sort(function (a, b) { return b.love / b.total - a.love / a.total || b.total - a.total; }), 'love', 'loved it');
+      fill('top-place', ranked.filter(function (i) { return i.type === 'place'; }).sort(function (a, b) { return b.love / b.total - a.love / a.total || b.total - a.total; }), 'love', 'loved it');
+      fill('swap', ranked.filter(function (i) { return i.swap > 0; }).sort(function (a, b) { return b.swap / b.total - a.swap / a.total; }), 'swap', 'would swap or skip it');
+      var total = rated.reduce(function (n, i) { return n + i.total; }, 0);
+      var waiting = rated.filter(function (i) { return i.total > 0 && i.total < MIN; }).length;
+      document.getElementById('ri-note').textContent = total + ' votes so far. ' + (waiting ? waiting + ' more ' + (waiting === 1 ? 'pairing or place needs' : 'pairings and places need') + ' a few more votes to be ranked. ' : '') + 'Vote on any pairing or place to move the index.';
+      var groups = {};
+      ranked.forEach(function (i) { (groups[i.group] = groups[i.group] || []).push(i); });
+      document.getElementById('by-country').innerHTML = Object.keys(groups).sort().map(function (g) {
+        var best = groups[g].sort(function (a, b) { return b.love / b.total - a.love / a.total; })[0];
+        return '<div class="prod"><p class="kicker" style="margin:0">' + esc(g) + '</p><p style="margin:.2em 0"><a href="' + best.href + '">' + esc(best.name) + '</a></p><p class="small" style="margin:0">' + Math.round(100 * best.love / best.total) + '% loved it · ' + best.total + ' votes</p></div>';
+      }).join('') || '<p class="small">Country rankings appear once pairings and places have enough votes.</p>';
+    })();
+  </script>
+</Base>
