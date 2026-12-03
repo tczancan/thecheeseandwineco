@@ -1,0 +1,50 @@
+---
+import { slots } from '../../data/photo-candidates.js';
+---
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex,nofollow" />
+<title>Photo shortlist · The Cheese & Wine Co</title>
+
+<style>
+@font-face { font-family: Jost; src: url('/fonts/Jost.woff2') format('woff2'); font-weight: 100 900; }
+body { margin: 0; font: 16px/1.5 Jost, sans-serif; color: #393738; background: #faf7f5; }
+header { background: #F3DAD4; padding: 32px max(5vw,16px); }
+h1 { font-weight: 600; font-size: 34px; line-height: 1.1; margin: 0 0 8px; }
+h2 { font-weight: 600; font-size: 22px; margin: 0 0 4px; }
+main { padding: 8px max(5vw,16px) 64px; max-width: 1240px; }
+section { margin-top: 36px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; margin-top: 12px; }
+figure { margin: 0; background: #fff; border-radius: 14px; overflow: hidden; }
+figure img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: #eee; }
+figcaption { padding: 10px 12px 12px; font-size: 14px; }
+.n { font-weight: 600; font-size: 20px; margin-right: 6px; }
+.small { font-size: 13px; opacity: .8; }
+a { color: #7B1E34; }
+ul { padding-left: 20px; }
+</style></head><body>
+<header>
+  <h1>Photo shortlist for approval</h1>
+  <p style="max-width:46em;margin:0">Free Unsplash photos for the cheese and wine styles. Reply in the chat with the numbers you approve (for example “1, 5, 14, 19, 25, 30”). Before you pick, check each one for <strong>readable labels or brand names</strong>, <strong>people, faces or hands</strong>, and <strong>anything that isn’t what it says</strong>. I could only read the descriptions, not see the photos.</p>
+</header>
+<main>
+  <ul class="small">
+    <li>Pick one or two per style. I’ll recheck each approved photo’s page (photographer and licence) before it goes live, and credit it as “Photo: name on Unsplash”.</li>
+    <li>Places: I found no Unsplash photo I could verify was taken at any of our 18 places, so places stay photo-free for now (or get press photos with permission).</li>
+    <li>This page isn’t linked anywhere and is hidden from search engines.</li>
+  </ul>
+  {slots.map((s) => (
+    <section>
+      <h2>{s.label}</h2>
+      <p class="small" style="margin:0">Used for: {s.use}</p>
+      <div class="grid">
+        {s.items.map((p) => (
+          <figure>
+            <img src={`${p.src}?w=700&q=70&auto=format&fit=crop`} alt={p.alt} loading="lazy" />
+            <figcaption><span class="n">{p.n}</span>{p.alt}<br /><span class="small">by <a href={`https://unsplash.com/@${p.user}`} rel="noopener">{p.name}</a> · <a href={p.page} rel="noopener">view on Unsplash</a></span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  ))}
+</main>
+</body></html>

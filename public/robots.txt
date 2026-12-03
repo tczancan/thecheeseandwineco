@@ -3,3 +3,4 @@ Disallow: /rewards/
 Disallow: /guides/
 Disallow: /api/
 Disallow: /data/
+Disallow: /review/
