@@ -1,0 +1,22 @@
+---
+// One of Tiago's photos, responsive, with alt text and the credit.
+import { photo, credit } from '../data/photos.js';
+const { n, eager = false, caption = true, sizes = '(max-width: 800px) 100vw, 800px', cls = '' } = Astro.props;
+const p = photo(n);
+const id = String(n).padStart(3, '0');
+const place = p ? [p.region, p.country].filter(Boolean).join(', ') : '';
+---
+{p && (
+  <figure class={`photo ${cls}`}>
+    <img
+      src={`/photos/${id}-800.webp`}
+      srcset={`/photos/${id}-800.webp 800w, /photos/${id}-1600.webp 1600w`}
+      sizes={sizes}
+      width={p.w} height={p.h}
+      alt={p.alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+    {caption && <figcaption>{place}{place && ' · '}{credit}</figcaption>}
+  </figure>
+)}

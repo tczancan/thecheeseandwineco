@@ -202,3 +202,15 @@ ol.clean { padding-left: 1.2em; } ol.clean li { margin-bottom: 12px; }
 .suggest textarea { border-radius: 16px; }
 .suggest .hp { position: absolute; left: -9999px; }
 @media (max-width: 620px) { .suggest-grid { grid-template-columns: 1fr; } #map { height: 340px; } }
+
+/* Photos (Tiago's own) */
+.photo { margin: 0; }
+.photo img { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--tint, #eee); }
+.photo figcaption { font-size: .78rem; color: #6b6667; margin-top: 6px; letter-spacing: .02em; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; align-items: start; }
+.photo-grid .photo img { aspect-ratio: 4 / 3; object-fit: cover; }
+.photo-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.photo-strip .photo img { aspect-ratio: 4 / 5; object-fit: cover; }
+@media (max-width: 800px) { .photo-strip { grid-template-columns: repeat(2, 1fr); } }
+.pair-photo { margin: 28px 0 8px; }
+.pair-photo img { max-height: 520px; object-fit: cover; }

@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PairingCard from '../components/PairingCard.astro';
 import Signup from '../components/Signup.astro';
 import Scores from '../components/Scores.astro';
+import Photo from '../components/Photo.astro';
 import { pairings } from '../data/pairings.js';
 const posts = Object.values(import.meta.glob('./journal/*.md', { eager: true }))
   .map((m) => ({ ...m.frontmatter, url: m.url }))
@@ -63,6 +64,19 @@ const six = pairings.slice(0, 6);
           <p class="line">{a.description}</p>
         </a>
       ))}
+    </div>
+  </section>
+
+  <section class="wrap section" style="padding-top:0">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:16px">
+      <div><p class="kicker">Postcards</p><h2 style="margin:0">From the road, <em>with</em> love</h2></div>
+      <a href="/postcards/">See all our postcards →</a>
+    </div>
+    <div class="photo-strip">
+      <Photo n={117} sizes="(max-width: 800px) 50vw, 300px" />
+      <Photo n={76} sizes="(max-width: 800px) 50vw, 300px" />
+      <Photo n={58} sizes="(max-width: 800px) 50vw, 300px" />
+      <Photo n={25} sizes="(max-width: 800px) 50vw, 300px" />
     </div>
   </section>
 

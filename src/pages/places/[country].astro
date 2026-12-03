@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import PairingCard from '../../components/PairingCard.astro';
 import Scores from '../../components/Scores.astro';
+import Photo from '../../components/Photo.astro';
+import { photos } from '../../data/photos.js';
 import { places, visitTypes, slugify, placeCountries } from '../../data/places.js';
 import { pairings } from '../../data/pairings.js';
 import { producers } from '../../data/producers.js';
@@ -18,6 +20,8 @@ const makers = producers.filter((p) => p.country === country);
 const hasWine = here.some((p) => p.kind !== 'cheese');
 const styleName = (id) => (wines.find((w) => w.id === id) || {}).name;
 const tintFor = (k) => (k === 'cheese' ? 'sage' : k === 'wine' ? 'blush' : 'med');
+const pics = photos.filter((x) => x.country === country);
+const picks = country === 'Italy' ? [58, 117, 25, 185, 32, 76, 70, 21].filter((n) => pics.some((x) => x.n === n)) : pics.slice(0, 4).map((x) => x.n);
 const others = placeCountries.filter((c) => c !== country);
 ---
 <Base title={`Places to visit: ${country}`} description={`Cheese and wine places to visit in ${country}, checked against their official sites, with the pairings and award-winning producers to match.`} tint={tintFor(here[0].kind)}>
@@ -27,6 +31,13 @@ const others = placeCountries.filter((c) => c !== country);
     <p style="max-width:42em;font-size:1.1rem">{here.length === 1 ? 'One place' : `${here.length} places`} to visit, the pairings they inspire{makers.length ? ', and award-winning producers to look for' : ''}.</p>
   </div></div>
 
+  {picks.length > 0 && (
+    <section class="wrap section-sm" style="padding-bottom:0">
+      <p class="kicker">Our postcards from {country}</p>
+      <div class="photo-strip">{picks.slice(0, 4).map((n) => <Photo n={n} sizes="(max-width: 800px) 50vw, 300px" />)}</div>
+      <p class="small" style="margin-top:8px"><a href="/postcards/">More of our photos →</a></p>
+    </section>
+  )}
   <section class="wrap section-sm">
     <form class="mail-board" id="visit" data-country={slugify(country)} novalidate style="margin:0 0 24px">
       <h3>Planning a trip? Email me the plan</h3>

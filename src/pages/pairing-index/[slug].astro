@@ -2,11 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import PairingCard from '../../components/PairingCard.astro';
 import Scores from '../../components/Scores.astro';
+import Photo from '../../components/Photo.astro';
 import { pairings } from '../../data/pairings.js';
 export function getStaticPaths() {
   return pairings.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 }
 const { p } = Astro.props;
+// Our own photos, where we have a fitting one.
+const pic = { 'chianti-classico-pecorino-toscano': 58, 'langhe-nebbiolo-parmigiano-reggiano': 25, 'lambrusco-parmigiano-reggiano': 24, 'central-otago-pinot-gruyere': 186 }[p.slug];
 const related = pairings.filter((x) => x.slug !== p.slug && (x.wineStyle === p.wineStyle || x.milk === p.milk)).slice(0, 3);
 ---
 <Base title={`${p.wine} with ${p.cheese}`} description={`${p.line} ${p.why}`} tint={p.tint}>
@@ -17,6 +20,7 @@ const related = pairings.filter((x) => x.slug !== p.slug && (x.wineStyle === p.w
   </section></div>
 
   <section class="narrow section-sm">
+    {pic && <Photo n={pic} cls="pair-photo" eager />}
     <h2 style="font-size:1.4rem">Why it works</h2>
     <p>{p.why}</p>
     <dl class="pair-facts">
