@@ -76,10 +76,10 @@ label.check input { margin-top: 4px; }
 .rule-title::before, .rule-title::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: .35; }
 
 /* Hero */
-.hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: center; padding: 64px 0 72px; }
+.hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: center; padding-top: 64px; padding-bottom: 72px; }
 .hero .lockup { justify-self: center; width: min(260px, 60vw); }
 .hero p.lede { font-size: 1.2rem; max-width: 34em; }
-@media (max-width: 760px) { .hero { grid-template-columns: 1fr; padding: 32px 0 48px; } .hero .lockup { order: -1; width: 160px; } }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; gap: 20px; padding-top: 24px; padding-bottom: 40px; } .hero .lockup { order: -1; width: 92px; justify-self: start; } }
 
 /* Cards */
 .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
@@ -128,9 +128,14 @@ label.check input { margin-top: 4px; }
 
 /* Newsletter block */
 .signup { border-radius: 22px; padding: 40px; background: var(--tint); }
+.signup.signup-hero { background: var(--paper); padding: 20px 22px; margin-top: 22px; max-width: 520px; }
+.signup-hero .signup-offer { margin: 0 0 10px; }
+.signup-hero .check { font-size: .82rem; line-height: 1.45; }
+.signup-hero .form-msg:empty { display: none; }
+.hero-links { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px; font-size: .95rem; }
 .signup form { display: grid; gap: 12px; max-width: 520px; }
 .signup .row { display: flex; gap: 10px; }
-@media (max-width: 520px) { .signup .row { flex-direction: column; } .signup { padding: 28px; } }
+@media (max-width: 520px) { .signup .row { flex-direction: column; } .signup { padding: 28px; } .signup.signup-hero { padding: 18px; } }
 .form-msg { font-weight: 500; }
 
 /* Quiz */

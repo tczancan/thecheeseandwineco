@@ -1,12 +1,18 @@
 ---
 import { activeLeadMagnet as lm } from '../data/leadmagnet.js';
-const { source = 'site', heading = 'Get The Board', text = 'One email a week: a hot take, one useful thing, a quiz, and a postcard from Sydney, Italy and the world. No spam, unsubscribe any time.' } = Astro.props;
+const { source = 'site', variant = 'box', heading = 'Get The Board', text = 'One email a week: a hot take, one useful thing, a quiz, and a postcard from Sydney, Italy and the world. No spam, unsubscribe any time.' } = Astro.props;
 ---
-<div class="signup">
-  <p class="kicker">The newsletter</p>
-  <h2>{heading}</h2>
-  <p>{text}</p>
-  {lm && <p class="small"><strong>{lm.pitch}</strong></p>}
+<div class={variant === 'hero' ? 'signup signup-hero' : 'signup'}>
+  {variant === 'hero' ? (
+    <p class="signup-offer"><strong>{lm ? lm.pitch : 'Get The Board, free, once a week.'}</strong></p>
+  ) : (
+    <>
+      <p class="kicker">The newsletter</p>
+      <h2>{heading}</h2>
+      <p>{text}</p>
+      {lm && <p class="small"><strong>{lm.pitch}</strong></p>}
+    </>
+  )}
   <form class="signup-form" data-source={source} data-gift={lm ? lm.file : ''} data-gift-name={lm ? lm.name : ''}>
     <div class="row">
       <input type="email" name="email" placeholder="Your email" required autocomplete="email" aria-label="Your email" />

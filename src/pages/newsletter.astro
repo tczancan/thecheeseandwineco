@@ -6,7 +6,9 @@ import Signup from '../components/Signup.astro';
   <section class="narrow section">
     <p class="kicker">The Board</p>
     <h1>The best bit of cheese <em>and</em> wine, once a week.</h1>
-    <p style="font-size:1.15rem">Every issue has four parts:</p>
+    <p style="font-size:1.15rem">One email a week, free. Unsubscribe any time.</p>
+    <Signup source="newsletter-page" variant="hero" />
+    <h2 style="font-size:1.4rem;margin-top:40px">Every issue has four parts</h2>
     <ol>
       <li><strong>The hot take.</strong> One opinion we’ll defend to the last cracker.</li>
       <li><strong>One useful thing.</strong> A pairing, a label decoded, a board idea.</li>
@@ -23,5 +25,5 @@ import Signup from '../components/Signup.astro';
       <li><strong>Thank-yous for sharing.</strong> Refer a friend and get our label cheat sheet; refer three and get our fridge chart.</li>
     </ul>
   </section>
-  <section class="narrow" style="margin-bottom:48px"><Signup source="newsletter-page" /></section>
+  <section class="narrow" style="margin-bottom:48px"><Signup source="newsletter-bottom" /></section>
 </Base>
