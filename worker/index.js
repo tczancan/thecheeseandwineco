@@ -6,6 +6,10 @@
 //   POST /api/suggest    { kind: 'place' | 'pairing' | 'question' | 'producer-question', name, where, url, why }  (stored for review, never auto-published)
 //   POST /api/visit      { email, consent, country }  -> beehiiv "Plan a visit" automation (text comes from /data/visit.json)
 //   POST /api/board      { email, consent, board: { title, cheeses, wines, extras } } -> beehiiv "Email me my board" automation
+//   POST /api/love       { kind, name, town, region, country, url, why, byName, consent }  -> recommend something (new names wait for approval)
+//   POST /api/love/plus  { id }  -> 'Love it too' on a live Love List entry
+//   GET  /api/love/find?q=&kind=  -> as-you-type: our live Love List entries first, then places from Photon (OpenStreetMap data)
+//   GET  /api/love/list[?kind=&country=&region=]  -> live entries ranked by number of readers who love them
 // Schema: see worker/schema.sql.
 
 const VOTES = ['love', 'fine', 'swap'];
@@ -54,6 +58,15 @@ async function assetJson(env, request, path) {
     const r = await env.ASSETS.fetch(new URL(path, request.url));
     return r.ok ? await r.json() : null;
   } catch { return null; }
+}
+
+
+const LOVE_KINDS = ['wine', 'cheese', 'winery', 'cheesemaker', 'restaurant', 'shop', 'experience'];
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+async function loveCount(env, id) {
+  const { results } = await env.DB.prepare('SELECT COUNT(*) AS n FROM loves WHERE entity_id = ?').bind(id).all();
+  return results[0]?.n || 0;
 }
 
 async function scores(env, slug) {
@@ -193,6 +206,106 @@ export default {
         `INSERT INTO suggestions (kind, name, location, url, why, country, voter, created_at, status) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), 'new')`
       ).bind(kind, s.name, s.where, s.url || null, s.why, request.cf?.country || null, voter).run();
       return json({ ok: true });
+    }
+
+    if (pathname === '/api/love' && request.method === 'POST') {
+      if (!sameOrigin(request)) return json({ error: 'Not allowed.' }, 403);
+      const body = await readJson(request, 3000);
+      if (!body) return json({ error: 'Invalid request.' }, 400);
+      if (body.company) return json({ ok: true }); // honeypot
+      if (body.consent !== true) return json({ error: 'Please confirm you’re of legal drinking age where you live.' }, 400);
+      const kind = LOVE_KINDS.includes(body.kind) ? body.kind : null;
+      const e = { name: clean(body.name, 100), town: clean(body.town, 80), region: clean(body.region, 80), country: clean(body.country, 60), url: clean(body.url, 300) };
+      const why = clean(body.why, 280), byName = clean(body.byName, 40);
+      if (!kind || !e.name || !e.country) return json({ error: 'Please tell us what it is, its name and the country.' }, 400);
+      if (e.url && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(e.url)) e.url = '';
+      const voter = await hashIp(request, env);
+      const { results: lim } = await env.DB.prepare(
+        `SELECT COUNT(*) AS n FROM loves WHERE voter = ? AND created_at > datetime('now', '-1 day')`
+      ).bind(voter).all();
+      if ((lim[0]?.n || 0) >= 10) return json({ error: 'So much love! Try again tomorrow.' }, 429);
+      const key = norm(e.name);
+      await env.DB.prepare(
+        `INSERT INTO love_entities (kind, name, norm, town, region, country, url, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', datetime('now'))
+         ON CONFLICT(kind, norm, country) DO NOTHING`
+      ).bind(kind, e.name, key, e.town || null, e.region || null, e.country, e.url || null).run();
+      const { results: ent } = await env.DB.prepare('SELECT id, status FROM love_entities WHERE kind = ? AND norm = ? AND country = ?').bind(kind, key, e.country).all();
+      const entity = ent[0];
+      if (!entity || entity.status === 'declined') return json({ ok: true, live: false });
+      await env.DB.prepare(
+        `INSERT INTO loves (entity_id, voter, reason, by_name, reason_status, country, created_at) VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
+         ON CONFLICT(entity_id, voter) DO UPDATE SET reason = COALESCE(excluded.reason, loves.reason), by_name = COALESCE(excluded.by_name, loves.by_name),
+           reason_status = CASE WHEN excluded.reason IS NOT NULL THEN 'pending' ELSE loves.reason_status END`
+      ).bind(entity.id, voter, why || null, byName || null, why ? 'pending' : 'none', request.cf?.country || null).run();
+      return json({ ok: true, live: entity.status === 'live', id: entity.status === 'live' ? entity.id : undefined });
+    }
+
+    if (pathname === '/api/love/find' && request.method === 'GET') {
+      const q = clean(url.searchParams.get('q'), 80), kind = url.searchParams.get('kind') || '';
+      if (q.length < 3) return json({ ours: [], places: [] });
+      const like = '%' + norm(q).replace(/ /g, '%') + '%';
+      const { results: ours } = await env.DB.prepare(
+        `SELECT e.id, e.kind, e.name, e.town, e.region, e.country, (SELECT COUNT(*) FROM loves l WHERE l.entity_id = e.id) AS loves
+         FROM love_entities e WHERE e.status = 'live' AND e.norm LIKE ? ORDER BY loves DESC LIMIT 5`
+      ).bind(like).all();
+      let places = [];
+      if (!['wine', 'cheese'].includes(kind)) {
+        const tags = ['craft:winery', 'craft:cheese', 'shop:cheese', 'shop:wine', 'shop:deli', 'amenity:restaurant', 'amenity:bar', 'amenity:cafe', 'tourism:attraction'];
+        const pu = new URL('https://photon.komoot.io/api/');
+        pu.searchParams.set('q', q); pu.searchParams.set('limit', '6'); pu.searchParams.set('lang', 'en');
+        tags.forEach((t) => pu.searchParams.append('osm_tag', t));
+        try {
+          const r = await fetch(pu, { headers: { 'user-agent': 'thecheeseandwineco.com Love List (thecrew@thecheeseandwineco.com)' }, cf: { cacheTtl: 86400, cacheEverything: true } });
+          if (r.ok) {
+            const d = await r.json();
+            const kindOf = (k, v) => (v === 'winery' ? 'winery' : k === 'craft' && v === 'cheese' ? 'cheesemaker' : k === 'shop' ? 'shop' : k === 'amenity' ? 'restaurant' : 'experience');
+            places = (d.features || []).map((f) => f.properties || {}).filter((p) => p.name).map((p) => ({
+              name: p.name, town: p.city || p.town || p.village || p.county || '', region: p.state || '', countryCode: (p.countrycode || '').toUpperCase(),
+              kind: kindOf(p.osm_key, p.osm_value), url: '',
+            }));
+          }
+        } catch {}
+      }
+      return json({ ours, places }, 200, { 'cache-control': 'public, max-age=300' });
+    }
+
+    if (pathname === '/api/love/plus' && request.method === 'POST') {
+      if (!sameOrigin(request)) return json({ error: 'Not allowed.' }, 403);
+      const body = await readJson(request);
+      const id = Number(body?.id);
+      if (!Number.isInteger(id) || id < 1) return json({ error: 'Invalid request.' }, 400);
+      const { results } = await env.DB.prepare(`SELECT id FROM love_entities WHERE id = ? AND status = 'live'`).bind(id).all();
+      if (!results.length) return json({ error: 'Not found.' }, 404);
+      const voter = await hashIp(request, env);
+      await env.DB.prepare(
+        `INSERT INTO loves (entity_id, voter, reason_status, country, created_at) VALUES (?, ?, 'none', ?, datetime('now')) ON CONFLICT(entity_id, voter) DO NOTHING`
+      ).bind(id, voter, request.cf?.country || null).run();
+      return json({ id, loves: await loveCount(env, id) });
+    }
+
+    if (pathname === '/api/love/list' && request.method === 'GET') {
+      const kind = url.searchParams.get('kind'), country = clean(url.searchParams.get('country'), 60), region = clean(url.searchParams.get('region'), 80);
+      const where = [`e.status = 'live'`], args = [];
+      if (kind && LOVE_KINDS.includes(kind)) { where.push('e.kind = ?'); args.push(kind); }
+      if (country) { where.push('e.country = ?'); args.push(country); }
+      if (region) { where.push('e.region = ?'); args.push(region); }
+      const { results } = await env.DB.prepare(
+        `SELECT e.id, e.kind, e.name, e.town, e.region, e.country, e.url, COUNT(l.id) AS loves, MIN(e.approved_at) AS since
+         FROM love_entities e LEFT JOIN loves l ON l.entity_id = e.id
+         WHERE ${where.join(' AND ')} GROUP BY e.id ORDER BY loves DESC, since ASC LIMIT 200`
+      ).bind(...args).all();
+      const ids = results.map((r) => r.id);
+      let reasons = [];
+      if (ids.length) {
+        reasons = (await env.DB.prepare(
+          `SELECT entity_id, reason, by_name FROM loves WHERE reason_status = 'live' AND entity_id IN (${ids.map(() => '?').join(',')}) ORDER BY created_at DESC`
+        ).bind(...ids).all()).results;
+      }
+      const { results: places } = await env.DB.prepare(
+        `SELECT country, region, COUNT(*) AS n FROM love_entities WHERE status = 'live' GROUP BY country, region ORDER BY country, region`
+      ).all();
+      const items = results.map((r) => ({ ...r, reasons: reasons.filter((x) => x.entity_id === r.id).slice(0, 3).map((x) => ({ text: x.reason, by: x.by_name || 'A reader' })) }));
+      return json({ items, places }, 200, { 'cache-control': 'public, max-age=30' });
     }
 
     if (pathname === '/api/vote' && request.method === 'POST') {

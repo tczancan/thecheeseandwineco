@@ -1,0 +1,174 @@
+---
+import Base from '../layouts/Base.astro';
+import Signup from '../components/Signup.astro';
+
+// Every country, in English, from ISO 3166 codes (names from the runtime's own list).
+const codes = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
+const dn = new Intl.DisplayNames(['en'], { type: 'region' });
+const countries = codes.map((c) => ({ c, n: dn.of(c) })).sort((a, b) => a.n.localeCompare(b.n));
+const first = ['AU', 'IT', 'NZ', 'FR', 'ES', 'PT', 'GR', 'US', 'GB'];
+const kinds = [
+  ['winery', 'Winery'], ['cheesemaker', 'Cheesemaker'], ['restaurant', 'Restaurant or bar'], ['shop', 'Shop or deli'],
+  ['experience', 'Experience'], ['wine', 'A wine'], ['cheese', 'A cheese'],
+];
+---
+<Base title="The Love List" description="The wineries, cheesemakers, restaurants, shops and experiences our readers love most, ranked by how many of them recommend each one. Only love here." tint="blush">
+  <div class="band"><div class="wrap" style="padding:56px 24px 40px">
+    <p class="kicker">The Love List</p>
+    <h1>Only love here.</h1>
+    <p style="max-width:44em;font-size:1.1rem">You can’t love cheese and wine and be grumpy about it. So this is a list of the places, makers and bottles our readers love, and nothing else: no star ratings, no takedowns. The more readers recommend something, the higher it climbs, in its region and worldwide.</p>
+    <p><a class="btn" href="#recommend">Recommend something you love</a></p>
+  </div></div>
+
+  <section class="wrap section-sm">
+    <form class="love-filters" id="filters" onsubmit="return false">
+      <label>Show <select name="kind"><option value="">Everything</option>{kinds.map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
+      <label>Where <select name="country"><option value="">Worldwide</option></select></label>
+      <label>Region <select name="region" disabled><option value="">All regions</option></select></label>
+    </form>
+    <ol class="love-list" id="list" aria-live="polite"><li class="small">Loading the love…</li></ol>
+    <p class="small">How the ranking works: each entry is ranked by how many different readers recommend it. One recommendation per person for each entry. Businesses can’t recommend themselves, and nobody can pay to move up. We only publish recommendations, not reviews, so this list shows what readers love, not a score out of five.</p>
+  </section>
+
+  <section class="wrap section-sm" id="recommend">
+    <form class="suggest love-form" id="love-form" novalidate autocomplete="off">
+      <h2>Recommend something you love</h2>
+      <p>Start typing a name. We’ll find it for you if it’s already here, or on the map.</p>
+      <div class="suggest-grid">
+        <label class="wide love-search">Name
+          <input type="text" name="name" maxlength="100" required placeholder="e.g. a winery, a cheesemaker, a little wine bar" aria-autocomplete="list" aria-controls="love-sugg" />
+          <ul id="love-sugg" class="love-sugg" role="listbox" hidden></ul>
+          <span class="small love-attr" hidden>Place search: Photon · © OpenStreetMap contributors</span>
+        </label>
+        <label>What is it?<select name="kind" required><option value="">Choose one</option>{kinds.map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
+        <label>Country<select name="country" required><option value="">Choose a country</option>
+          {first.map((c) => <option value={dn.of(c)}>{dn.of(c)}</option>)}
+          <option disabled>──────────</option>
+          {countries.map((x) => <option value={x.n}>{x.n}</option>)}
+        </select></label>
+        <label>Town (optional)<input type="text" name="town" maxlength="80" /></label>
+        <label>Region or state (optional)<input type="text" name="region" maxlength="80" /></label>
+        <label class="wide">What do you love about it? (optional)<textarea name="why" maxlength="280" rows="2" placeholder="One happy line. Kind words only."></textarea></label>
+        <label>Your first name (optional, so we can thank you)<input type="text" name="byName" maxlength="40" autocomplete="given-name" /></label>
+        <label>Website (optional)<input type="text" name="url" maxlength="300" inputmode="url" placeholder="https://" /></label>
+        <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
+      </div>
+      <label class="check"><input type="checkbox" name="consent" required /> <span>I’m of legal drinking age where I live (18+, or 21+ in the US), and I don’t own or work for what I’m recommending. <a href="/privacy/">Privacy</a>.</span></label>
+      <button class="btn" type="submit" style="margin-top:12px">Send the love</button>
+      <p class="small love-msg" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="wrap section"><Signup source="love-list" /></section>
+
+  <script is:inline>
+  (function () {
+    var list = document.getElementById('list'), fl = document.getElementById('filters');
+    var labels = { winery: 'Winery', cheesemaker: 'Cheesemaker', restaurant: 'Restaurant or bar', shop: 'Shop or deli', experience: 'Experience', wine: 'Wine', cheese: 'Cheese' };
+    var mine = {}; try { mine = JSON.parse(localStorage.getItem('tcwc-loved') || '{}'); } catch (e) {}
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    var placesSeen = null;
+    function fillPlaces(places) {
+      if (placesSeen) return; placesSeen = places;
+      var cs = []; places.forEach(function (p) { if (cs.indexOf(p.country) < 0) cs.push(p.country); });
+      cs.sort().forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; fl.country.appendChild(o); });
+    }
+    function fillRegions() {
+      var c = fl.country.value; fl.region.innerHTML = '<option value="">All regions</option>';
+      var rs = (placesSeen || []).filter(function (p) { return p.country === c && p.region; }).map(function (p) { return p.region; });
+      rs.forEach(function (r) { var o = document.createElement('option'); o.value = r; o.textContent = r; fl.region.appendChild(o); });
+      fl.region.disabled = !c || !rs.length;
+    }
+    function load() {
+      var q = new URLSearchParams(); ['kind', 'country', 'region'].forEach(function (k) { if (fl[k].value) q.set(k, fl[k].value); });
+      fetch('/api/love/list?' + q).then(function (r) { return r.json(); }).then(function (d) {
+        fillPlaces(d.places || []);
+        if (!d.items || !d.items.length) { list.innerHTML = '<li class="love-empty">Nothing here yet. Be the first to <a href="#recommend">recommend something you love</a>.</li>'; return; }
+        list.innerHTML = d.items.map(function (it, i) {
+          var where = [it.town, it.region, it.country].filter(Boolean).join(', ');
+          var reasons = (it.reasons || []).map(function (r) { return '<blockquote>“' + esc(r.text) + '” <cite>' + esc(r.by) + '</cite></blockquote>'; }).join('');
+          var done = mine[it.id];
+          return '<li class="love-item"><span class="love-rank">' + (i + 1) + '</span><div class="love-body"><p class="kicker">' + esc(labels[it.kind] || it.kind) + ' · ' + esc(where) + '</p><h3>' + (it.url ? '<a href="' + esc(it.url) + '" rel="nofollow ugc noopener" target="_blank">' + esc(it.name) + '</a>' : esc(it.name)) + '</h3>' + reasons + '</div><div class="love-count"><strong data-n="' + it.id + '">' + it.loves + '</strong><span>' + (it.loves === 1 ? 'reader loves this' : 'readers love this') + '</span><button class="btn ' + (done ? '' : 'btn-ghost') + '" data-id="' + it.id + '"' + (done ? ' disabled' : '') + '>' + (done ? '♥ Loved' : '♥ Love it too') + '</button></div></li>';
+        }).join('');
+      }).catch(function () { list.innerHTML = '<li class="small">The list is taking a breather. Try again in a moment.</li>'; });
+    }
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-id]'); if (!b) return; var id = Number(b.dataset.id);
+      b.disabled = true;
+      fetch('/api/love/plus', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id }) })
+        .then(function (r) { return r.json(); }).then(function (d) {
+          if (d.loves != null) { var s = list.querySelector('[data-n="' + id + '"]'); if (s) s.textContent = d.loves; }
+          mine[id] = 1; try { localStorage.setItem('tcwc-loved', JSON.stringify(mine)); } catch (e) {}
+          b.textContent = '♥ Loved'; b.classList.remove('btn-ghost');
+        }).catch(function () { b.disabled = false; });
+    });
+    fl.country.addEventListener('change', function () { fillRegions(); load(); });
+    fl.kind.addEventListener('change', load); fl.region.addEventListener('change', load);
+    load();
+
+    // Recommend form with as-you-type search
+    var f = document.getElementById('love-form'), msg = f.querySelector('.love-msg'), box = document.getElementById('love-sugg'), attr = f.querySelector('.love-attr');
+    var names = {}; Array.prototype.forEach.call(f.country.options, function (o) { names[o.value] = 1; });
+    var dn = window.Intl && Intl.DisplayNames ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
+    var timer, lastQ = '';
+    function pick(x) {
+      f.name.value = x.name;
+      if (x.kind && !f.kind.value) f.kind.value = x.kind;
+      var c = x.country || (x.countryCode && dn ? dn.of(x.countryCode) : '');
+      if (c && names[c]) f.country.value = c;
+      if (x.town) f.town.value = x.town;
+      if (x.region) f.region.value = x.region;
+      box.hidden = true; box.innerHTML = '';
+      if (x.id) msg.textContent = 'It’s already on the Love List. Sending this adds your love to it.';
+      else msg.textContent = '';
+    }
+    var current = [];
+    f.name.addEventListener('input', function () {
+      clearTimeout(timer); var q = f.name.value.trim();
+      if (q.length < 3) { box.hidden = true; return; }
+      timer = setTimeout(function () {
+        if (q === lastQ) return; lastQ = q;
+        fetch('/api/love/find?q=' + encodeURIComponent(q) + '&kind=' + encodeURIComponent(f.kind.value)).then(function (r) { return r.json(); }).then(function (d) {
+          current = (d.ours || []).map(function (x) { x.ours = 1; return x; }).concat(d.places || []);
+          if (!current.length || f.name.value.trim() !== q) { box.hidden = true; return; }
+          box.innerHTML = current.map(function (x, i) {
+            var c = x.country || (x.countryCode && dn ? dn.of(x.countryCode) : '');
+            var where = [x.town, x.region, c].filter(Boolean).join(', ');
+            return '<li role="option" data-i="' + i + '" tabindex="-1"><strong>' + esc(x.name) + '</strong> <span>' + esc(where) + '</span>' + (x.ours ? ' <em>♥ ' + x.loves + ' on the Love List</em>' : '') + '</li>';
+          }).join('');
+          box.hidden = false; attr.hidden = !(d.places || []).length;
+        }).catch(function () {});
+      }, 350);
+    });
+    box.addEventListener('mousedown', function (e) { var li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pick(current[Number(li.dataset.i)]); } });
+    f.name.addEventListener('keydown', function (e) {
+      var items = box.querySelectorAll('li'); if (box.hidden || !items.length) return;
+      var on = box.querySelector('li.on'), i = on ? Number(on.dataset.i) : -1;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); i = e.key === 'ArrowDown' ? Math.min(i + 1, items.length - 1) : Math.max(i - 1, 0); items.forEach(function (x) { x.classList.toggle('on', Number(x.dataset.i) === i); }); }
+      else if (e.key === 'Enter' && on) { e.preventDefault(); pick(current[i]); }
+      else if (e.key === 'Escape') { box.hidden = true; }
+    });
+    f.name.addEventListener('blur', function () { setTimeout(function () { box.hidden = true; }, 150); });
+
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = f.querySelector('button[type=submit]');
+      if (!f.name.value.trim() || !f.kind.value || !f.country.value) { msg.textContent = 'Please add the name, what it is and the country.'; return; }
+      if (!f.consent.checked) { msg.textContent = 'Please tick the box to confirm.'; return; }
+      btn.disabled = true; msg.textContent = 'Sending the love…';
+      fetch('/api/love', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+        kind: f.kind.value, name: f.name.value, town: f.town.value, region: f.region.value, country: f.country.value,
+        url: f.url.value, why: f.why.value, byName: f.byName.value, consent: true, company: f.company.value }) })
+        .then(function (r) { return r.json().then(function (d) { return [r.ok, d]; }); })
+        .then(function (x) {
+          if (!x[0]) { msg.textContent = x[1].error || 'Something went wrong.'; return; }
+          msg.textContent = x[1].live ? 'Thank you! Your love is counted.' + (f.why.value.trim() ? ' Your words will show once we’ve read them.' : '') : 'Thank you! We’ll check it and add it to the Love List soon.';
+          if (x[1].id) { mine[x[1].id] = 1; try { localStorage.setItem('tcwc-loved', JSON.stringify(mine)); } catch (e) {} load(); }
+          f.reset();
+        })
+        .catch(function () { msg.textContent = 'Something went wrong. Try again later.'; })
+        .finally(function () { btn.disabled = false; });
+    });
+  })();
+  </script>
+</Base>
