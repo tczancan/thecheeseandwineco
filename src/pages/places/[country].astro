@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import PairingCard from '../../components/PairingCard.astro';
 import Scores from '../../components/Scores.astro';
 import Photo from '../../components/Photo.astro';
+import StockPhoto from '../../components/StockPhoto.astro';
+import { countryStock } from '../../data/stock.js';
 import { photos } from '../../data/photos.js';
 import { places, visitTypes, slugify, placeCountries } from '../../data/places.js';
 import { pairings } from '../../data/pairings.js';
@@ -36,6 +38,11 @@ const others = placeCountries.filter((c) => c !== country);
       <p class="kicker">Our postcards from {country}</p>
       <div class="photo-strip">{picks.slice(0, 4).map((n) => <Photo n={n} sizes="(max-width: 800px) 50vw, 300px" />)}</div>
       <p class="small" style="margin-top:8px"><a href="/postcards/">More of our photos →</a></p>
+    </section>
+  )}
+  {picks.length === 0 && countryStock[country] && (
+    <section class="wrap section-sm" style="padding-bottom:0">
+      <StockPhoto k={countryStock[country]} cls="country-photo" eager sizes="(max-width: 1120px) 100vw, 1120px" />
     </section>
   )}
   <section class="wrap section-sm">

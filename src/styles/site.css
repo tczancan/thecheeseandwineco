@@ -70,8 +70,8 @@ label.check input { margin-top: 4px; }
 
 /* Sections */
 .band { background: var(--tint); }
-.section { padding: 72px 0; }
-.section-sm { padding: 40px 0; }
+.section { padding-top: 72px; padding-bottom: 72px; }
+.section-sm { padding-top: 40px; padding-bottom: 40px; }
 .rule-title { display: flex; align-items: center; gap: 16px; font-weight: 600; font-size: .78rem; letter-spacing: .24em; text-transform: uppercase; }
 .rule-title::before, .rule-title::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: .35; }
 
@@ -102,7 +102,7 @@ label.check input { margin-top: 4px; }
 .chip[aria-pressed=true] { background: var(--ink); color: #fff; }
 
 /* Pairing page */
-.pair-hero { padding: 56px 0 64px; text-align: center; }
+.pair-hero { padding-top: 56px; padding-bottom: 64px; text-align: center; }
 .pair-hero h1 em { display: block; font-size: .55em; margin: .2em 0; }
 .pair-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 40px 0; }
 .pair-facts div { background: #fff; border-radius: 16px; padding: 20px 22px; }
@@ -118,7 +118,7 @@ label.check input { margin-top: 4px; }
 .sources ul { padding-left: 18px; }
 
 /* Article */
-.article { padding: 48px 0 72px; }
+.article { padding-top: 48px; padding-bottom: 72px; }
 .article h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); }
 .article .byline { color: var(--muted); font-size: .9rem; margin-bottom: 32px; }
 .article h2 { font-size: 1.5rem; margin-top: 1.6em; }
@@ -219,6 +219,9 @@ ol.clean { padding-left: 1.2em; } ol.clean li { margin-bottom: 12px; }
 @media (max-width: 800px) { .photo-strip { grid-template-columns: repeat(2, 1fr); } }
 .pair-photo { margin: 28px 0 8px; }
 .pair-photo img { max-height: 520px; object-fit: cover; }
+.country-photo img { aspect-ratio: 16 / 7; object-fit: cover; }
+@media (max-width: 700px) { .country-photo img { aspect-ratio: 4 / 3; } }
+.photo figcaption a { color: inherit; }
 
 /* The Love List */
 .love-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }

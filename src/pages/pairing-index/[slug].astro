@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import PairingCard from '../../components/PairingCard.astro';
 import Scores from '../../components/Scores.astro';
 import Photo from '../../components/Photo.astro';
+import StockPhoto from '../../components/StockPhoto.astro';
+import { pairingStock } from '../../data/stock.js';
 import { pairings } from '../../data/pairings.js';
 export function getStaticPaths() {
   return pairings.map((p) => ({ params: { slug: p.slug }, props: { p } }));
@@ -20,7 +22,7 @@ const related = pairings.filter((x) => x.slug !== p.slug && (x.wineStyle === p.w
   </section></div>
 
   <section class="narrow section-sm">
-    {pic && <Photo n={pic} cls="pair-photo" eager />}
+    {pic ? <Photo n={pic} cls="pair-photo" eager /> : pairingStock[p.slug] && <StockPhoto k={pairingStock[p.slug]} cls="pair-photo" eager />}
     <h2 style="font-size:1.4rem">Why it works</h2>
     <p>{p.why}</p>
     <dl class="pair-facts">

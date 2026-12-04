@@ -1,0 +1,20 @@
+---
+// A stock photo (Unsplash), credited to its photographer. See src/data/stock.js for the rules.
+import { stock } from '../data/stock.js';
+const { k, eager = false, sizes = '(max-width: 800px) 100vw, 800px', cls = '' } = Astro.props;
+const p = stock[k];
+---
+{p && (
+  <figure class={`photo ${cls}`}>
+    <img
+      src={`/stock/${k}-800.webp`}
+      srcset={`/stock/${k}-800.webp 800w, /stock/${k}-1600.webp 1600w`}
+      sizes={sizes}
+      width="1600" height="1200"
+      alt={p.alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+    <figcaption>{p.place && `${p.place} · `}Photo: <a href={p.page} rel="noopener">{p.by}</a> on <a href="https://unsplash.com" rel="noopener">Unsplash</a></figcaption>
+  </figure>
+)}
