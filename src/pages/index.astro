@@ -19,8 +19,8 @@ const six = pairings.slice(0, 6);
         <h1>Every pairing starts <em>with</em> a place.</h1>
         <p class="lede">Honest pairings, cheese myths, quizzes and the producers behind it all. Rated by readers, never by whoever pays.</p>
         <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
-          <a class="btn" href="/pairing-index/">Explore the Pairing Index</a>
-          <a class="btn btn-ghost" href="/newsletter/">Get The Board</a>
+          <a class="btn" href="/love-list/">See the Love List</a>
+          <a class="btn btn-ghost" href="/tools/board-builder/?s=summer">Build a Christmas board</a>
         </p>
       </div>
       <img class="lockup" src="/brand/lockup_dark.webp" alt="The Cheese & Wine Co" width="360" height="532" />
@@ -28,6 +28,31 @@ const six = pairings.slice(0, 6);
   </div>
 
   <section class="wrap section">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+      <div><p class="kicker">The Love List</p><h2 style="margin:0">Only love here.</h2>
+        <p style="margin:.4em 0 0;max-width:40em">The wineries, cheesemakers, restaurants and shops our readers love most, ranked by how many of them recommend each one.</p></div>
+      <a class="btn" href="/love-list/#recommend">Recommend one you love</a>
+    </div>
+    <ol class="love-preview" id="home-love"><li class="small">Loading the love…</li></ol>
+    <p style="margin-top:14px"><a href="/love-list/">See the whole Love List →</a></p>
+    <script is:inline>
+      (function () {
+        var el = document.getElementById('home-love');
+        var labels = { winery: 'Winery', cheesemaker: 'Cheesemaker', restaurant: 'Restaurant', shop: 'Shop', experience: 'Experience', wine: 'Wine', cheese: 'Cheese' };
+        function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+        fetch('/api/love/list').then(function (r) { return r.json(); }).then(function (d) {
+          var it = (d.items || []).slice(0, 6);
+          if (!it.length) { el.innerHTML = '<li><a href="/love-list/#recommend"><strong>Be the first to recommend somewhere you love.</strong></a></li>'; return; }
+          el.innerHTML = it.map(function (x) {
+            var where = [x.town, x.country].filter(Boolean).join(', ');
+            return '<li><a href="/love-list/#love-' + x.id + '"><p class="kicker">' + esc(labels[x.kind] || x.kind) + ' · ' + esc(where) + '</p><strong>' + esc(x.name) + '</strong><span>♥ ' + x.loves + (x.loves === 1 ? ' reader loves this' : ' readers love this') + '</span></a></li>';
+          }).join('');
+        }).catch(function () { el.innerHTML = ''; });
+      })();
+    </script>
+  </section>
+
+  <section class="wrap section" style="padding-top:0">
     <p class="rule-title">Pairing of the week</p>
     <div class={`card t-${featured.tint}`} style="min-height:0;padding:40px;margin-top:24px">
       <span class="meta">{featured.wineRegion} · {featured.cheeseOrigin}</span>

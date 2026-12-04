@@ -239,3 +239,11 @@ ol.clean { padding-left: 1.2em; } ol.clean li { margin-bottom: 12px; }
 .love-sugg li:hover, .love-sugg li.on { background: var(--blush); }
 .love-attr { display: block; margin-top: 4px; font-weight: 400; text-transform: none; letter-spacing: 0; }
 @media (max-width: 640px) { .love-item { grid-template-columns: 32px 1fr; } .love-count { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 10px; } }
+.love-share { background: none; border: 0; font: 500 .85rem var(--sans); color: var(--ink); text-decoration: underline; cursor: pointer; padding: 4px; }
+.love-hl { outline: 3px solid var(--wine); outline-offset: 2px; }
+.love-preview { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.love-preview li { background: #fff; border-radius: 14px; padding: 16px 18px; }
+.love-preview a { text-decoration: none; display: block; }
+.love-preview .kicker { margin: 0 0 4px; }
+.love-preview strong { font-size: 1.1rem; display: block; }
+.love-preview span { font-size: .85rem; opacity: .8; }

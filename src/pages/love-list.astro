@@ -61,10 +61,12 @@ const kinds = [
 
   <section class="wrap section"><Signup source="love-list" /></section>
 
+  <script is:inline src="/share-card.js"></script>
   <script is:inline>
   (function () {
     var list = document.getElementById('list'), fl = document.getElementById('filters');
     var labels = { winery: 'Winery', cheesemaker: 'Cheesemaker', restaurant: 'Restaurant or bar', shop: 'Shop or deli', experience: 'Experience', wine: 'Wine', cheese: 'Cheese' };
+    var items = [];
     var mine = {}; try { mine = JSON.parse(localStorage.getItem('tcwc-loved') || '{}'); } catch (e) {}
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     var placesSeen = null;
@@ -83,16 +85,35 @@ const kinds = [
       var q = new URLSearchParams(); ['kind', 'country', 'region'].forEach(function (k) { if (fl[k].value) q.set(k, fl[k].value); });
       fetch('/api/love/list?' + q).then(function (r) { return r.json(); }).then(function (d) {
         fillPlaces(d.places || []);
+        items = d.items || [];
         if (!d.items || !d.items.length) { list.innerHTML = '<li class="love-empty">Nothing here yet. Be the first to <a href="#recommend">recommend something you love</a>.</li>'; return; }
         list.innerHTML = d.items.map(function (it, i) {
           var where = [it.town, it.region, it.country].filter(Boolean).join(', ');
           var reasons = (it.reasons || []).map(function (r) { return '<blockquote>“' + esc(r.text) + '” <cite>' + esc(r.by) + '</cite></blockquote>'; }).join('');
           var done = mine[it.id];
-          return '<li class="love-item"><span class="love-rank">' + (i + 1) + '</span><div class="love-body"><p class="kicker">' + esc(labels[it.kind] || it.kind) + ' · ' + esc(where) + '</p><h3>' + (it.url ? '<a href="' + esc(it.url) + '" rel="nofollow ugc noopener" target="_blank">' + esc(it.name) + '</a>' : esc(it.name)) + '</h3>' + reasons + '</div><div class="love-count"><strong data-n="' + it.id + '">' + it.loves + '</strong><span>' + (it.loves === 1 ? 'reader loves this' : 'readers love this') + '</span><button class="btn ' + (done ? '' : 'btn-ghost') + '" data-id="' + it.id + '"' + (done ? ' disabled' : '') + '>' + (done ? '♥ Loved' : '♥ Love it too') + '</button></div></li>';
+          return '<li class="love-item" id="love-' + it.id + '"><span class="love-rank">' + (i + 1) + '</span><div class="love-body"><p class="kicker">' + esc(labels[it.kind] || it.kind) + ' · ' + esc(where) + '</p><h3>' + (it.url ? '<a href="' + esc(it.url) + '" rel="nofollow ugc noopener" target="_blank">' + esc(it.name) + '</a>' : esc(it.name)) + '</h3>' + reasons + '</div><div class="love-count"><strong data-n="' + it.id + '">' + it.loves + '</strong><span>' + (it.loves === 1 ? 'reader loves this' : 'readers love this') + '</span><button class="btn ' + (done ? '' : 'btn-ghost') + '" data-id="' + it.id + '"' + (done ? ' disabled' : '') + '>' + (done ? '♥ Loved' : '♥ Love it too') + '</button><button class="love-share" data-share="' + it.id + '">Share</button></div></li>';
         }).join('');
+        if (location.hash.indexOf('#love-') === 0) { var el = document.getElementById(location.hash.slice(1)); if (el) { el.classList.add('love-hl'); el.scrollIntoView({ block: 'center' }); } }
       }).catch(function () { list.innerHTML = '<li class="small">The list is taking a breather. Try again in a moment.</li>'; });
     }
+    var tints = { winery: ['#F3DAD4', '#7B1E34'], wine: ['#F3DAD4', '#7B1E34'], cheesemaker: ['#E2E6D3', '#56632F'], cheese: ['#E2E6D3', '#56632F'], restaurant: ['#D6E4EE', '#2F5D7C'], shop: ['#E4DCE8', '#5A2D4F'], experience: ['#D6E4EE', '#2F5D7C'] };
     list.addEventListener('click', function (e) {
+      var sb = e.target.closest('button[data-share]');
+      if (sb) {
+        var it = items.filter(function (x) { return String(x.id) === sb.dataset.share; })[0]; if (!it) return;
+        var link = location.origin + '/love-list/#love-' + it.id;
+        var where = [it.town, it.region, it.country].filter(Boolean).join(', ');
+        var t = tints[it.kind] || tints.winery;
+        var lines = [where, it.loves + (it.loves === 1 ? ' reader loves it' : ' readers love it')];
+        if (it.reasons && it.reasons[0]) lines.push('“' + it.reasons[0].text + '” ' + it.reasons[0].by);
+        if (window.TCWCCard) {
+          sb.disabled = true;
+          TCWCCard.make({ tint: t[0], accent: t[1], kicker: 'On the Love List', title: it.name, sections: [{ heading: labels[it.kind] || 'Loved', lines: lines }, { heading: 'Love it too?', lines: ['Add your love on The Love List'] }], footer: 'Only love here at' })
+            .then(function (blob) { return TCWCCard.share(blob, 'love-list.png', it.name + ' is on The Cheese & Wine Co Love List ♥ ' + link); })
+            .catch(function () {}).finally(function () { sb.disabled = false; });
+        } else if (navigator.share) { navigator.share({ title: it.name, url: link }).catch(function () {}); }
+        return;
+      }
       var b = e.target.closest('button[data-id]'); if (!b) return; var id = Number(b.dataset.id);
       b.disabled = true;
       fetch('/api/love/plus', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: id }) })
