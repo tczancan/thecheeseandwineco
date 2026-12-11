@@ -4,13 +4,12 @@ const { title, description = 'The Cheese & Wine Co: honest cheese and wine pairi
 const fullTitle = title ? `${title} · The Cheese & Wine Co` : 'The Cheese & Wine Co';
 const path = Astro.url.pathname;
 const nav = [
-  ['/pairing-index/', 'The Pairing Index'],
+  ['/pairing-index/', 'Pairings'],
+  ['/play/', 'Play', ['/quiz/']],
   ['/tools/', 'Tools'],
   ['/places/', 'Places'],
   ['/love-list/', 'Love List'],
-  ['/journal/', 'Journal'],
-  ['/quiz/', 'Quiz'],
-  ['/work-with-us/', 'Work with us'],
+  ['/journal/', 'Read'],
 ];
 ---
 <!doctype html>
@@ -34,9 +33,11 @@ const nav = [
       <img src="/brand/mark_dark.webp" alt="" width="40" height="39" />
       <span>The Cheese <em>&amp;</em> Wine Co</span>
     </a>
+    <a class="head-search" href="/search/" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></a>
     <button class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav id="site-nav" class="site-nav">
-      {nav.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+      {nav.map(([href, label, also = []]) => <a href={href} aria-current={[href, ...also].some((h) => path.startsWith(h)) ? 'page' : undefined}>{label}</a>)}
+      <a class="nav-search" href="/search/" aria-label="Search" aria-current={path.startsWith('/search/') ? 'page' : undefined}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="nav-search-label">Search</span></a>
       <a class="nav-cta" href="/newsletter/">The Board</a>
     </nav>
   </header>
