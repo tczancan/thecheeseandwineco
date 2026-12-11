@@ -5,14 +5,14 @@ import Scores from '../../components/Scores.astro';
 import VoteNudge from '../../components/VoteNudge.astro';
 import Photo from '../../components/Photo.astro';
 import StockPhoto from '../../components/StockPhoto.astro';
-import { pairingStock } from '../../data/stock.js';
+import { pairingPhotoRef } from '../../data/cardphotos.js';
 import { pairings } from '../../data/pairings.js';
 export function getStaticPaths() {
   return pairings.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 }
 const { p } = Astro.props;
-// Our own photos, where we have a fitting one.
-const pic = { 'chianti-classico-pecorino-toscano': 58, 'langhe-nebbiolo-parmigiano-reggiano': 25, 'lambrusco-parmigiano-reggiano': 24, 'central-otago-pinot-gruyere': 186 }[p.slug];
+// Same rule as the cards: only a photo that shows this pairing's cheese or wine.
+const ph = pairingPhotoRef(p.slug);
 // The order readers are offered the next pairing to rate: the rest of the Index, starting after this one.
 const i = pairings.findIndex((x) => x.slug === p.slug);
 const queue = [...pairings.slice(i + 1), ...pairings.slice(0, i)].map((x) => ({ s: x.slug, t: `${x.wine} with ${x.cheese}` }));
@@ -42,7 +42,7 @@ const related = pairings.filter((x) => x.slug !== p.slug && (x.wineStyle === p.w
   </section>
 
   <section class="narrow section-sm">
-    {pic ? <Photo n={pic} cls="pair-photo" eager /> : pairingStock[p.slug] && <StockPhoto k={pairingStock[p.slug]} cls="pair-photo" eager />}
+    {ph?.own ? <Photo n={ph.own} cls="pair-photo" eager /> : ph?.stock && <StockPhoto k={ph.stock} cls="pair-photo" eager />}
     <h2 id="why" style="font-size:1.4rem">Why it works</h2>
     <p>{p.why}</p>
     <dl class="pair-facts">
