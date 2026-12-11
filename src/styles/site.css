@@ -409,3 +409,10 @@ a.door:hover { transform: translateY(-3px); color: inherit; }
 .pp-name em { font-size: .95em; }
 .pp-state { display: block; margin-top: 2px; }
 .pp-link { display: inline-block; margin-top: 10px; font-size: .9rem; }
+
+/* Cheese guides */
+.guide-h { font-size: 1.35rem; margin: 32px 0 12px; }
+.guide-facts { display: grid; gap: 10px; margin: 0; }
+.guide-facts div { background: #fff; border-radius: 14px; padding: 14px 18px; }
+.guide-facts dt { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--accent); }
+.guide-facts dd { margin: 4px 0 0; }

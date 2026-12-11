@@ -11,6 +11,7 @@ const posts = Object.values(import.meta.glob('./*.md', { eager: true }))
     <h1>Hot takes, useful things <em>and</em> stories.</h1>
   </div></div>
   <section class="wrap section">
+    <p style="margin:0 0 20px"><a class="btn btn-ghost" href="/cheese/">Cheese guides: know your cheese →</a></p>
     <div class="grid">
       {posts.map((a) => (
         <a class={`card t-${a.tint}`} href={a.url}>

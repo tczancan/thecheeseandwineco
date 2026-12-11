@@ -63,7 +63,7 @@ const examples = ['Brie', 'Parmigiano', 'Blue cheese', 'Shiraz', 'Prosecco', 'Pi
         var h = '<article class="wgw-result">';
         if (closestTo) h += '<p class="small wgw-closest">We don’t list ' + esc(closestTo) + ' yet. The closest on our list is <strong>' + esc(d.name) + '</strong>.</p>';
         if (d.type === 'cheese') {
-          h += '<p class="kicker">' + esc(d.style) + ' · ' + esc(d.milk) + '’s milk</p><h2 class="wgw-title">' + esc(d.name) + ' <em>goes with</em></h2><p>' + esc(d.note) + '</p>';
+          h += '<p class="kicker">' + esc(d.style) + ' · ' + esc(d.milk) + '’s milk</p><h2 class="wgw-title">' + esc(d.name) + ' <em>goes with</em></h2><p>' + esc(d.note) + (d.guide ? ' <a href="' + esc(d.guide) + '">Read the full guide →</a>' : '') + '</p>';
           h += d.wines.map(wineBlock).join('');
           h += pairs(d.pairings) + makers(d.producers, 'Award-winning ' + esc(d.style.toLowerCase()) + ' cheeses');
         } else {

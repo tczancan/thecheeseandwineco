@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import Signup from '../../components/Signup.astro';
+import PairingCard from '../../components/PairingCard.astro';
+import Scores from '../../components/Scores.astro';
+import { guides } from '../../data/guides.js';
+import { cheeses, wines } from '../../data/catalogue.js';
+import { pairings } from '../../data/pairings.js';
+export function getStaticPaths() { return guides.map((g) => ({ params: { slug: g.slug }, props: { g } })); }
+const { g } = Astro.props;
+const ids = g.id === 'gorgonzola' ? ['gorgonzola-dolce', 'gorgonzola-piccante'] : [g.id];
+const cats = cheeses.filter((c) => ids.includes(c.id));
+const wineIds = [...new Set(cats.flatMap((c) => c.wines))];
+const pour = wineIds.map((id) => wines.find((w) => w.id === id));
+const slugs = [...new Set(cats.flatMap((c) => [c.pairing, c.alt]).filter(Boolean))];
+const pairs = pairings.filter((p) => slugs.includes(p.slug));
+const sources = [...new Map([...g.facts, ...g.keep].map((f) => f[f.length - 1]).map((s) => [s.url, s])).values()];
+---
+<Base title={`${g.name}: the guide`} description={`${g.name}: where it’s made, what goes into it, how to keep it and what to pour with it. ${g.intro}`} tint={g.tint}>
+  <div class="band"><section class="narrow pair-hero" style="text-align:left">
+    <p class="kicker">{g.kicker}</p>
+    <h1>{g.name}</h1>
+    <p class="it" style="font-size:1.2rem;margin:0">{g.intro}</p>
+  </section></div>
+
+  <section class="narrow section-sm">
+    <h2 class="guide-h">The facts</h2>
+    <dl class="guide-facts">{g.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    {g.keep.length > 0 && (<><h2 class="guide-h">Keeping it</h2>{g.keep.map(([v]) => <p>{v}</p>)}</>)}
+    <h2 class="guide-h">Our tips</h2>
+    <ul>{g.tips.map((t) => <li>{t}</li>)}</ul>
+
+    <h2 class="guide-h">What to pour</h2>
+    {pour.map((w) => (
+      <div class="wine-pick"><p class="kicker" style="margin:0">{w.name}</p><p style="margin:.2em 0"><strong>Australia:</strong> {w.au} · <strong>Italy:</strong> {w.it} · <strong>Elsewhere:</strong> {w.world}</p><p class="small" style="margin:0">{w.note}</p></div>
+    ))}
+    <p><a href={`/tools/what-goes-with/?q=${encodeURIComponent(g.name)}`}>More matches in What goes with…? →</a></p>
+  </section>
+
+  {pairs.length > 0 && (
+    <section class="wrap section-sm">
+      <p class="rule-title">Rate it in the Pairing Index</p>
+      <div class="grid" style="margin-top:24px">{pairs.map((p) => <PairingCard p={p} />)}</div>
+    </section>
+  )}
+
+  <section class="narrow section-sm">
+    <div class="sources"><strong>Facts checked against</strong><ul>{sources.map((s) => <li><a href={s.url}>{s.label}</a></li>)}</ul>
+      <p style="margin:0">Checked 11 December 2026. Tips and pairings are our own opinion. Nobody paid to be on this page. <a href="/standards/">Our standards</a>.</p></div>
+  </section>
+  <section class="wrap section"><Signup source={`guide:${g.slug}`} heading="A cheese worth knowing, every week" text="The Board brings one useful thing, a pairing and a quiz, every week." /></section>
+  <Scores />
+</Base>
