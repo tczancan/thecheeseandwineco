@@ -3,6 +3,7 @@
 import { pairingStock, stock } from './stock.js';
 import { photo } from './photos.js';
 const own = {
+  'chianti-classico-pecorino-toscano': 74, // Tiago's Tuscan pecorino shop photo, picked 11 Dec 2026
   'langhe-nebbiolo-parmigiano-reggiano': 25,
   'lambrusco-parmigiano-reggiano': 21,
 };
