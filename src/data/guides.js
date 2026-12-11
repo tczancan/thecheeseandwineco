@@ -5,6 +5,10 @@ const GORG_AREA = { label: 'Consorzio per la Tutela del Formaggio Gorgonzola: pr
 const GORG_MAKE = { label: 'Consorzio Gorgonzola: secrets of production and storage', url: 'https://en.gorgonzola.com/news/gorgonzola-pdo-secrets-of-production-and-storage/' };
 const COMTE = { label: 'Comté interprofession (CIGC): press kit', url: 'https://comte.com/documents/dossier-de-presse-comte-2015' };
 const MANCHEGO = { label: 'Queso Manchego PDO specification (UK Government copy)', url: 'https://assets.publishing.service.gov.uk/media/6682d6645b0d63b556a4b56f/Queso_Manchego_DOP_20.pdf' };
+const PT = { label: 'Pecorino Toscano PDO single document (Australian Government DFAT copy)', url: 'https://www.dfat.gov.au/sites/default/files/132f.docx' };
+const TAL = { label: 'Taleggio DOP production rules, 2022 (Regione Veneto copy)', url: 'https://elezioni2020.regione.veneto.it/documents/10701/13627319/Disc_Taleggio_dop_2022.pdf/2ad749ed-5dec-4c49-9fc6-3a54ee3ffa64' };
+const STILTON = { label: 'Stilton PDO specification (UK Government)', url: 'https://assets.publishing.service.gov.uk/media/5fd3677c8fa8f54d564af06b/pfn-stilton-cheese.pdf' };
+const DA_CHEDDAR = { label: 'Dairy Australia: cheddar and cheddar styles', url: 'https://www.dairy.com.au/products/cheese/cheddar-and-cheddar-styles' };
 
 export const guides = [
   {
@@ -58,5 +62,56 @@ export const guides = [
     ],
     keep: [],
     tips: ['Cut it in thin triangles, rind on, so everyone gets a bit of the edge.', 'Older Manchego can take a bolder red.'],
+  },
+  {
+    id: 'pecorino-toscano', slug: 'pecorino-toscano', name: 'Pecorino Toscano', tint: 'sage', home: 'Italy',
+    kicker: 'Sheep’s milk · Toscana, Italy',
+    intro: 'Tuscany’s own sheep’s cheese: gentle when young, nutty and firm when it’s had time.',
+    facts: [
+      ['Where', 'All of Toscana, plus the municipalities of Allerona and Castiglione del Lago in Umbria and a few in Lazio.', PT],
+      ['Milk', 'Whole sheep’s milk from the area, raw or heat-treated.', PT],
+      ['Two styles', 'Tenero (soft), matured at least 20 days, and stagionato (semi-hard), matured at least four months.', PT],
+      ['The rind', 'Yellow, from pale to deep yellow.', PT],
+    ],
+    keep: [],
+    tips: ['Tenero for a summer board, stagionato with a glass of red.', 'Pecora is Italian for sheep: that’s where the name comes from.'],
+  },
+  {
+    id: 'taleggio', slug: 'taleggio', name: 'Taleggio', tint: 'sage', home: 'Italy',
+    kicker: 'Washed-rind cow’s milk · Lombardia, Piemonte and Veneto, Italy',
+    intro: 'Smells louder than it tastes. Underneath the pink rind it’s soft, milky and gentle.',
+    facts: [
+      ['Where', 'The provinces of Bergamo, Brescia, Como, Lecco, Cremona, Milano, Lodi, Monza e della Brianza and Pavia in Lombardia, Novara and Verbano-Cusio-Ossola in Piemonte, and Treviso in Veneto.', TAL],
+      ['Milk', 'Whole cow’s milk, raw or pasteurised.', TAL],
+      ['Age', 'At least 35 days.', TAL],
+      ['Shape and rind', 'A square block of 1.5 to 2.5 kg. The thin, naturally pink rind is treated only with water and salt.', TAL],
+    ],
+    keep: [],
+    tips: ['Wrap it in baking paper, not plastic, so the rind can breathe.', 'If the smell worries your guests, serve it last, with a crisp white.'],
+  },
+  {
+    id: 'stilton', slug: 'stilton', name: 'Stilton', tint: 'lilac', home: 'World',
+    kicker: 'Cow’s milk blue · Leicestershire, Derbyshire and Nottinghamshire, England',
+    intro: 'England’s great blue: creamy, crumbly and made in only three counties.',
+    facts: [
+      ['Where', 'Only in Leicestershire, Derbyshire and Nottinghamshire.', STILTON],
+      ['Milk', 'Pasteurised cow’s milk from herds in those three counties.', STILTON],
+      ['How it’s made', 'Never pressed: it forms its own slightly wrinkled crust. The blue-green veins radiate from the centre once the cheese is pierced, at about six weeks.', STILTON],
+      ['Age', 'Typically 6 to 12 weeks for Blue Stilton, 10 to 15 for Mature and more than 15 for Vintage. There’s a White Stilton too, with no blue.', STILTON],
+    ],
+    keep: [],
+    tips: ['Cut it in wedges from the centre out, so everyone gets the creamy middle and a bit of crust.', 'At Christmas it loves a fortified wine.'],
+  },
+  {
+    id: 'cheddar', slug: 'cheddar', name: 'Cheddar', tint: 'blush', home: 'Australia',
+    kicker: 'Cow’s milk · Made all over Australia, and the world',
+    intro: 'Australia’s favourite cheese, and far more interesting once it’s been allowed to age.',
+    facts: [
+      ['Australia’s favourite', 'Dairy Australia calls cheddar Australia’s favourite cheese.', DA_CHEDDAR],
+      ['How it’s made', 'Traditionally, by stacking blocks of curd on top of each other to press the whey out.', DA_CHEDDAR],
+      ['How old', 'Mild: 1 to 3 months. Semi-matured: 3 to 6 months. Matured or tasty: 6 to 12 months. Vintage: 12 to 24 months.', DA_CHEDDAR],
+    ],
+    keep: [],
+    tips: ['For a board, go vintage: look for the crunchy crystals.', 'Mild cheddar is for the sandwich; save the aged one for the shiraz.'],
   },
 ];
