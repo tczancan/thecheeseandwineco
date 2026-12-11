@@ -1,0 +1,125 @@
+---
+import Base from '../../layouts/Base.astro';
+import Signup from '../../components/Signup.astro';
+import VoteKit from '../../components/VoteKit.astro';
+import { pairings, tints } from '../../data/pairings.js';
+const deck = pairings.map((p) => ({ s: p.slug, w: p.wine, c: p.cheese, r: p.wineRegion, l: p.line, t: p.tint }));
+---
+<Base title="Pair or swap" description="The cheese and wine pairing game: love it, it’s fine, or swap it. Every answer is a real vote in the Pairing Index, and you’ll see if the crowd agrees." tint="blush">
+  <div class="band"><div class="wrap pos-head">
+    <p class="kicker">Play · Pair or swap</p>
+    <h1>Would you <em>pair</em> it?</h1>
+    <p>Swipe right to love it, left to swap it. Every answer is a real vote in the <a href="/pairing-index/">Pairing Index</a>.</p>
+  </div></div>
+
+  <section class="narrow pos-stage">
+    <p class="pos-progress small" id="pos-progress" aria-live="polite"></p>
+    <div class="pos-deck" id="pos-deck"></div>
+    <div class="pos-actions" id="pos-actions">
+      <button class="btn btn-ghost" data-v="swap">← I’d swap it</button>
+      <button class="btn btn-ghost" data-v="fine">It’s fine</button>
+      <button class="btn" data-v="love">Love it →</button>
+    </div>
+    <p class="pos-skip"><button type="button" class="linkish" data-v="skip">Haven’t tried it: skip</button></p>
+
+    <div class="pos-end" id="pos-end" hidden>
+      <p class="kicker">Your verdict is in</p>
+      <h2 id="pos-type"></h2>
+      <p id="pos-sum"></p>
+      <div class="pos-end-actions">
+        <button class="btn" id="pos-share">Share my result</button>
+        <a class="btn btn-ghost" href="/pairing-index/">See the Index</a>
+      </div>
+      <p class="small" id="pos-share-msg" aria-live="polite"></p>
+      <Signup source="play:pair-or-swap" variant="hero" />
+    </div>
+  </section>
+
+  <VoteKit />
+  <script is:inline src="/share-card.js"></script>
+  <script is:inline define:vars={{ deck, tints }}>
+    (function () {
+      var V = window.tcwcVote, deckEl = document.getElementById('pos-deck'), prog = document.getElementById('pos-progress');
+      var actions = document.getElementById('pos-actions'), skipRow = document.querySelector('.pos-skip'), end = document.getElementById('pos-end');
+      var LABEL = { love: 'Love it', fine: 'It’s fine', swap: 'I’d swap it' };
+      var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+      // Unrated pairings first, in a fresh order each visit.
+      var cards = deck.filter(function (d) { return !V.voted(d.s); }).sort(function () { return Math.random() - .5; });
+      var total = cards.length, i = 0, busy = false, mine = { love: 0, fine: 0, swap: 0 }, agreed = 0, counted = 0, crowd = {};
+      fetch('/api/scores').then(function (r) { return r.json(); }).then(function (d) { crowd = d || {}; }).catch(function () {});
+
+      function show() {
+        deckEl.innerHTML = '';
+        if (i >= cards.length) return finish();
+        prog.textContent = 'Pairing ' + (i + 1) + ' of ' + total;
+        var d = cards[i], el = document.createElement('article');
+        el.className = 'pos-card t-' + d.t;
+        el.innerHTML = '<span class="meta">' + esc(d.r) + '</span><h2>' + esc(d.w) + '<em>with</em>' + esc(d.c) + '</h2><p class="it">' + esc(d.l) + '</p>' +
+          '<a class="small" href="/pairing-index/' + esc(d.s) + '/" target="_blank" rel="noopener">Why it works ↗</a><div class="pos-stamp" aria-hidden="true"></div>';
+        deckEl.appendChild(el); drag(el);
+      }
+      function verdict(v) {
+        if (busy || i >= cards.length) return;
+        var d = cards[i], el = deckEl.firstChild; busy = true;
+        if (v === 'skip') { fly(el, 0, 'Skipped'); setTimeout(next, 260); return; }
+        mine[v]++;
+        fly(el, v === 'love' ? 1 : v === 'swap' ? -1 : 0, LABEL[v]);
+        V.send(d.s, v).then(function (s) {
+          // Compare with the crowd before this vote: did most readers say the same?
+          var before = crowd[d.s], msg;
+          if (before && before.total >= 3) {
+            var top = ['love', 'fine', 'swap'].sort(function (a, b) { return before[b] - before[a]; })[0];
+            counted++; if (top === v) agreed++;
+            msg = V.pct(s[v], s.total) + '% of readers agree';
+          } else msg = s.total <= 1 ? 'You’re the first to rate it!' : 'One of the first ' + s.total + ' to rate it';
+          toast(msg);
+        }).catch(function () { toast('Couldn’t save that vote'); mine[v]--; });
+        setTimeout(next, 650);
+      }
+      function next() { i++; busy = false; show(); }
+      function fly(el, dir, word) {
+        if (!el) return;
+        el.querySelector('.pos-stamp').textContent = word;
+        el.classList.add('gone'); el.style.transform = 'translate(' + (dir * 120) + '%,' + (dir ? -4 : 30) + '%) rotate(' + (dir * 14) + 'deg)';
+      }
+      function toast(t) { var n = document.createElement('p'); n.className = 'pos-toast'; n.textContent = t; deckEl.parentNode.appendChild(n); setTimeout(function () { n.remove(); }, 1600); }
+      function drag(el) {
+        var x0 = null, dx = 0;
+        el.addEventListener('pointerdown', function (e) { if (e.target.closest('a')) return; x0 = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
+        el.addEventListener('pointermove', function (e) { if (x0 == null) return; dx = e.clientX - x0; el.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 20 + 'deg)';
+          el.querySelector('.pos-stamp').textContent = dx > 60 ? 'Love it' : dx < -60 ? 'Swap it' : ''; });
+        function up() { if (x0 == null) return; x0 = null; el.style.transition = '';
+          if (dx > 90) verdict('love'); else if (dx < -90) verdict('swap'); else { el.style.transform = ''; el.querySelector('.pos-stamp').textContent = ''; } }
+        el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      }
+      var type = null;
+      function finish() {
+        actions.hidden = true; skipRow.hidden = true; prog.hidden = true; deckEl.hidden = true; end.hidden = false;
+        document.querySelectorAll('.pos-toast').forEach(function (t) { t.remove(); });
+        var n = mine.love + mine.fine + mine.swap;
+        if (!total) { type = { t: 'The completist', d: 'You’ve already rated every pairing in the Index. New ones arrive every week.' }; }
+        else if (!n) { type = { t: 'The careful one', d: 'You skipped them all. Try a few this weekend and come back to vote.' }; }
+        else if (mine.love >= mine.fine && mine.love >= mine.swap) type = { t: 'The romantic', d: 'You fall for a good match. Classic pairings are your thing.' };
+        else if (mine.swap > mine.love && mine.swap >= mine.fine) type = { t: 'The free spirit', d: 'You know what you like, and you’d swap things around to get it.' };
+        else type = { t: 'The diplomat', d: 'Open to most things, won by a few. Fair-minded at any table.' };
+        document.getElementById('pos-type').textContent = type.t;
+        var sum = type.d;
+        if (n) sum += ' You rated ' + n + (n === 1 ? ' pairing' : ' pairings') + ': ' + mine.love + ' loved, ' + mine.fine + ' fine, ' + mine.swap + ' swapped.';
+        if (counted) sum += ' You sided with most readers on ' + agreed + ' of ' + counted + '.';
+        document.getElementById('pos-sum').textContent = sum;
+      }
+      actions.addEventListener('click', function (e) { var v = e.target.dataset && e.target.dataset.v; if (v) verdict(v); });
+      skipRow.addEventListener('click', function (e) { if (e.target.dataset && e.target.dataset.v) verdict('skip'); });
+      document.addEventListener('keydown', function (e) { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowRight') verdict('love'); else if (e.key === 'ArrowLeft') verdict('swap'); else if (e.key === 'ArrowDown') verdict('fine'); });
+      document.getElementById('pos-share').addEventListener('click', async function () {
+        var m = document.getElementById('pos-share-msg'); m.textContent = 'Making your card…';
+        var lines = [type.d];
+        if (mine.love + mine.fine + mine.swap) lines.push(mine.love + ' loved · ' + mine.fine + ' fine · ' + mine.swap + ' swapped');
+        var blob = await TCWCCard.make({ tint: tints.blush.bg, accent: tints.blush.accent, kicker: 'Pair or swap: I’m', title: type.t, sections: [{ heading: 'My verdict', lines: lines }], footer: 'Play at' });
+        var r = await TCWCCard.share(blob, 'pair-or-swap.png', 'I’m ' + type.t + '. Play Pair or swap at ' + location.origin + '/play/pair-or-swap/');
+        m.textContent = r === 'downloaded' ? 'Saved. Add it to your Story!' : r === 'shared' ? 'Shared!' : '';
+      });
+      show();
+    })();
+  </script>
+</Base>

@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import Signup from '../../components/Signup.astro';
+import { lookupData } from '../../data/lookup.js';
+const data = lookupData();
+const examples = ['Brie', 'Parmigiano', 'Blue cheese', 'Shiraz', 'Prosecco', 'Pinot noir', 'Port'];
+---
+<Base title="What goes with…?" description="Type the cheese in your fridge or the wine in your glass, and get what to pair it with: wine styles from Australia, Italy and the world, our rated pairings and award-winning producers." tint="med">
+  <div class="band"><div class="wrap" style="padding:48px 24px 36px">
+    <p class="kicker">Tool · What goes with…?</p>
+    <h1>What’s in your fridge, <em>or</em> your glass?</h1>
+    <p style="max-width:40em;font-size:1.15rem">Type a cheese or a wine. We’ll tell you what to pour or what to cut, with pairings readers have rated and producers with recent wins at independent awards.</p>
+    <form class="wgw-form search-form" id="wgw" role="search" onsubmit="return false">
+      <input type="search" name="q" id="wq" placeholder="Try Brie, Prosecco or Barossa shiraz" aria-label="A cheese or a wine" autocomplete="off" list="wgw-list" />
+      <button class="btn" type="submit">Match it</button>
+    </form>
+    <datalist id="wgw-list">{data.map((d) => <option value={d.name} />)}</datalist>
+    <p class="search-ideas" style="margin-top:16px">{examples.map((e) => <a href={`?q=${encodeURIComponent(e)}`} data-try={e}>{e}</a>)}</p>
+  </div></div>
+
+  <section class="narrow section-sm">
+    <div id="wchoices" class="wgw-choices" hidden></div>
+    <div id="wout" aria-live="polite"></div>
+    <div id="wnone" hidden>
+      <p><strong>We don’t know that one yet.</strong> Try the grape (shiraz, chardonnay), the region (Chianti, Sancerre) or the cheese family (blue, goat’s, washed rind). Or <a href="/ask/">ask The Board</a> and we’ll find out.</p>
+    </div>
+  </section>
+
+  <section class="wrap section"><Signup source="what-goes-with" heading="A new match every week" text="The Board brings one useful pairing, a quiz and a producer worth knowing, every week." /></section>
+
+  <script is:inline define:vars={{ data }}>
+    (function () {
+      var norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); };
+      var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+      var q = document.getElementById('wq'), out = document.getElementById('wout'), none = document.getElementById('wnone'), choices = document.getElementById('wchoices');
+      function has(text, word) { return (' ' + text + ' ').indexOf(' ' + word + ' ') > -1; }
+      function find(t) {
+        var exact = [], close = [];
+        data.forEach(function (d) {
+          if (norm(d.name) === t) { exact.unshift(d); return; }
+          if (d.words.some(function (w) { return has(t, w) || has(w, t) || (t.length >= 3 && w.indexOf(t) === 0); })) exact.push(d);
+          else if (d.closest.some(function (w) { return has(t, w) || (t.length >= 4 && w.indexOf(t) === 0); })) close.push(d);
+        });
+        return { exact: exact, close: close };
+      }
+      function wineBlock(w) {
+        return '<div class="wgw-wine"><h3>' + esc(w.name) + '</h3><p class="small">' + esc(w.note) + '</p><ul class="wgw-ex">' +
+          '<li><span>Australia</span>' + esc(w.au) + '</li><li><span>Italy</span>' + esc(w.it) + '</li><li><span>The world</span>' + esc(w.world) + '</li></ul></div>';
+      }
+      function pairs(list) {
+        if (!list.length) return '';
+        return '<h2 class="wgw-h">Rated by readers</h2><div class="wgw-pairs">' + list.map(function (p) {
+          return '<a class="card t-' + esc(p.tint) + '" href="/pairing-index/' + esc(p.slug) + '/"><h3>' + esc(p.title).replace(' with ', ' <em>with</em> ') + '</h3><span class="small">See it and rate it →</span></a>';
+        }).join('') + '</div>';
+      }
+      function makers(list, label) {
+        if (!list.length) return '';
+        return '<h2 class="wgw-h">' + label + '</h2><ul class="wgw-makers">' + list.map(function (p) {
+          return '<li><strong>' + esc(p.producer) + '</strong>, ' + esc(p.region) + ' (' + esc(p.country) + ')<br><span class="small">' + esc(p.product) + ': ' + esc(p.award) + '. <a href="' + esc(p.source.url) + '" rel="noopener">Source</a></span></li>';
+        }).join('') + '</ul><p class="small"><a href="/producers/">All producers to know →</a></p>';
+      }
+      function render(d, closestTo) {
+        var h = '<article class="wgw-result">';
+        if (closestTo) h += '<p class="small wgw-closest">We don’t list ' + esc(closestTo) + ' yet. The closest on our list is <strong>' + esc(d.name) + '</strong>.</p>';
+        if (d.type === 'cheese') {
+          h += '<p class="kicker">' + esc(d.style) + ' · ' + esc(d.milk) + '’s milk</p><h2 class="wgw-title">' + esc(d.name) + ' <em>goes with</em></h2><p>' + esc(d.note) + '</p>';
+          h += d.wines.map(wineBlock).join('');
+          h += pairs(d.pairings) + makers(d.producers, 'Award-winning ' + esc(d.style.toLowerCase()) + ' cheeses');
+        } else {
+          h += '<p class="kicker">Wine style</p><h2 class="wgw-title">' + esc(d.name) + ' <em>goes with</em></h2><p>' + esc(d.note) + '</p>';
+          h += '<div class="wgw-cheeses">' + d.cheeses.map(function (c) {
+            return '<a href="?q=' + encodeURIComponent(c.name) + '" data-try="' + esc(c.name) + '"><strong>' + esc(c.name) + '</strong><span>' + esc(c.note) + '</span></a>';
+          }).join('') + '</div>';
+          h += '<p class="small">Pour one of these: ' + esc(d.au) + ' (Australia), ' + esc(d.it) + ' (Italy), or ' + esc(d.world) + '.</p>';
+          h += pairs(d.pairings) + makers(d.producers, 'Award-winning ' + esc(d.name.toLowerCase()) + ' wines');
+        }
+        h += '<p class="small wgw-foot">Pairings are our opinion. Award facts link to their source. <a href="/standards/">How we choose</a>.</p></article>';
+        out.innerHTML = h;
+      }
+      function go(text, push) {
+        var t = norm(text); choices.hidden = true; none.hidden = true; out.innerHTML = '';
+        if (!t) return;
+        var r = find(t), list = r.exact.length ? r.exact : r.close;
+        if (push !== false) { var u = new URL(location.href); u.searchParams.set('q', text); history.replaceState(null, '', u); }
+        if (!list.length) { none.hidden = false; return; }
+        if (list.length > 1) {
+          choices.innerHTML = '<p class="small">More than one fits. Pick one:</p>' + list.map(function (d, i) { return '<button type="button" class="chip" aria-pressed="' + (i === 0) + '" data-i="' + i + '">' + esc(d.name) + '</button>'; }).join(' ');
+          choices.hidden = false;
+          choices.onclick = function (e) {
+            var i = e.target.dataset && e.target.dataset.i; if (i == null) return;
+            choices.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.i === i ? 'true' : 'false'); });
+            render(list[+i], r.exact.length ? null : text);
+          };
+        }
+        render(list[0], r.exact.length ? null : text);
+      }
+      document.getElementById('wgw').addEventListener('submit', function () { go(q.value); q.blur(); });
+      q.addEventListener('change', function () { go(q.value); });
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('[data-try]'); if (!a) return;
+        e.preventDefault(); q.value = a.dataset.try; go(q.value); out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      var init = new URLSearchParams(location.search).get('q'); if (init) { q.value = init; go(init, false); }
+    })();
+  </script>
+</Base>
