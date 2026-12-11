@@ -71,6 +71,19 @@ const data = {
           <p class="small">Serve water alongside, and enjoy responsibly.</p>
         </div>
       </div>
+      <div class="host-plan" id="host-plan">
+        <div class="host-head">
+          <h3>Your hosting plan</h3>
+          <label class="host-time">Guests arrive at <input type="time" id="arrive" value="19:00" /></label>
+        </div>
+        <div class="host-cols">
+          <ol class="host-steps" id="host-steps"></ol>
+          <figure class="host-layout">
+            <svg id="host-svg" viewBox="0 0 260 260" role="img" aria-label="How to lay out the board"></svg>
+            <figcaption class="small" id="host-legend"></figcaption>
+          </figure>
+        </div>
+      </div>
       <div class="result-actions">
         <button class="btn" type="button" id="copy">Copy shopping list</button>
         <button class="btn btn-ghost" type="button" id="share">Share as a Story</button>
@@ -114,6 +127,45 @@ const data = {
         var m = pref === 'World' ? list.find(isWorld) : list.find(function (c) { return c.country === pref; });
         return m || list.find(function (c) { return c.country === 'Anywhere'; }) || list[0];
       }
+      // Hosting plan: when to take things out, and how to lay the board (mildest first, clockwise to the boldest).
+      var planArgs = null;
+      function hm(base, mins) {
+        var p = base.split(':'), t = (Number(p[0]) * 60 + Number(p[1]) + mins + 1440) % 1440, h = Math.floor(t / 60), m = t % 60;
+        return (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' am' : ' pm');
+      }
+      function hostPlan(chosen, wineIds, season) {
+        planArgs = [chosen, wineIds, season];
+        var at = document.getElementById('arrive').value || '19:00';
+        var soft = chosen.filter(function (c) { return c.role === 'soft'; }).map(function (c) { return c.name; });
+        var other = chosen.filter(function (c) { return c.role !== 'soft'; }).map(function (c) { return c.name; });
+        var cold = wineIds.filter(function (id) { return ['sparkling', 'white-crisp', 'white-rich', 'rose'].indexOf(id) >= 0; })
+          .map(function (id) { return D.wines.find(function (w) { return w.id === id; }).name.toLowerCase(); });
+        var list = function (a) { return a.length < 2 ? 'the ' + a.join('') : 'the ' + a.slice(0, -1).join(', the ') + ' and the ' + a[a.length - 1]; };
+        var steps = [];
+        if (cold.length) steps.push([-120, 'Put the ' + cold.join(' and the ') + ' in the fridge, if it isn’t there already.']);
+        if (other.length) steps.push([-60, 'Take ' + list(other) + ' out of the fridge. Leave them wrapped for now.']);
+        if (soft.length) steps.push([-45, 'Take ' + list(soft) + ' out.' + (season === 'summer' ? ' It’s summer: put half out now and keep the rest cool for a second round.' : '')]);
+        if (wineIds.indexOf('red-light') >= 0 && season === 'summer') steps.push([-30, 'Optional: give the lighter red a short chill in the fridge.']);
+        steps.push([-20, 'Unwrap and lay out the board as in the picture: mildest first, then clockwise to the boldest. One knife per cheese.']);
+        steps.push([-10, 'Crackers and bread on the side, away from anything wet. Nuts in the gaps.']);
+        steps.push([-5, 'Fruit and anything sticky go on last.']);
+        steps.push([0, 'Guests arrive. Water on the table, and enjoy.']);
+        document.getElementById('host-steps').innerHTML = steps.map(function (s) {
+          return '<li><span class="host-at">' + hm(at, s[0]) + '</span>' + s[1] + '</li>';
+        }).join('');
+        var rank = { mild: 0, tangy: 1, nutty: 2, strong: 3 };
+        var lay = chosen.slice().sort(function (a, b) { return rank[a.taste] - rank[b.taste]; });
+        var svg = '<circle cx="130" cy="130" r="118" fill="#fff" stroke="#393738" stroke-width="2"/>';
+        lay.forEach(function (c, i) {
+          var a = -Math.PI / 2 + i * 2 * Math.PI / lay.length, x = 130 + 72 * Math.cos(a), y = 130 + 72 * Math.sin(a);
+          svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="26" fill="var(--tint)" stroke="#393738" stroke-width="1.5"/>' +
+            '<text x="' + x.toFixed(1) + '" y="' + (y + 7).toFixed(1) + '" text-anchor="middle" font-family="Jost, sans-serif" font-weight="600" font-size="20" fill="#393738">' + (i + 1) + '</text>';
+        });
+        svg += '<text x="130" y="135" text-anchor="middle" font-family="Playfair Display, serif" font-style="italic" font-size="14" fill="#393738">fruit &amp; nuts</text>';
+        document.getElementById('host-svg').innerHTML = svg;
+        document.getElementById('host-legend').innerHTML = lay.map(function (c, i) { return (i + 1) + '. ' + c.name; }).join('<br>') + '<br>Start at the top and go clockwise.';
+      }
+      document.getElementById('arrive').addEventListener('change', function () { if (planArgs) hostPlan.apply(null, planArgs); });
       var lastList = '';
       f.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -197,6 +249,7 @@ const data = {
         var qs = new URLSearchParams({ g: guests, o: per, m: mood, l: lean, s: season });
         if (noblue) qs.set('nb', 1); if (nogs) qs.set('ng', 1);
         history.replaceState(null, '', '?' + qs.toString());
+        hostPlan(chosen, wineIds, season);
         var r = document.getElementById('result'); r.hidden = false;
         if (!quiet) r.scrollIntoView({ behavior: 'smooth', block: 'start' });
         quiet = false;

@@ -99,6 +99,8 @@ const related = pairings.filter((x) => x.slug !== p.slug && (x.wineStyle === p.w
           var s = document.createElement('a'); s.href = '/pairing-index/#suggest'; s.textContent = 'Suggest the next one';
           next.appendChild(s);
         }
+        var pp = document.createElement('a'); pp.href = '/play/passport/'; pp.className = 'pp-link'; pp.textContent = 'Stamped in your tasting passport →';
+        next.appendChild(document.createElement('br')); next.appendChild(pp);
         next.hidden = false;
       }
       function lock(v) { box.querySelectorAll('.vote-btns button').forEach(function (b) { b.disabled = true; b.className = b.dataset.v === v ? 'btn' : 'btn btn-ghost'; }); }
