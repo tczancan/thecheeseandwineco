@@ -5,6 +5,7 @@ import { producers, wineCategories, cheeseCategories } from './producers.js';
 import { glossary } from './glossary.js';
 import { places, slugify } from './places.js';
 import { wineWords, cheeseWords, norm } from './lookup.js';
+import { guides } from './guides.js';
 
 const pages = [
   ['The Pairing Index', '/pairing-index/', 'pairings rated by readers index'],
@@ -19,6 +20,7 @@ const pages = [
   ['Places to visit', '/places/', 'travel visit tour map'],
   ['The Love List', '/love-list/', 'recommend favourite wineries restaurants shops bars community'],
   ['Quiz', '/quiz/', 'quiz trivia questions'],
+  ['Cheese guides', '/cheese/', 'guide learn cheese facts keep store serve'],
   ['Journal', '/journal/', 'articles read stories hot takes'],
   ['Postcards', '/postcards/', 'photos travel italy'],
   ['Pair-along of the month', '/pair-along/', 'monthly pairing together'],
@@ -44,6 +46,7 @@ export function searchIndex() {
   places.forEach((p) => add('Place', p.name, `/places/${slugify(p.country)}/#${p.id}`, [p.country, p.region, p.what].join(' ')));
   const posts = Object.values(import.meta.glob('../pages/journal/*.md', { eager: true }));
   posts.forEach((m) => add('Article', m.frontmatter.title, m.url, [m.frontmatter.description, m.frontmatter.pillar].join(' ')));
+  guides.forEach((g) => add('Guide', `${g.name}: the guide`, `/cheese/${g.slug}/`, [g.kicker, g.intro, ...g.facts.map((f) => f[1])].join(' ')));
   pages.forEach(([t, u, h]) => add('Page', t, u, h));
   return out;
 }

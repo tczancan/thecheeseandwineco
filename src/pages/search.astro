@@ -30,7 +30,7 @@ import Base from '../layouts/Base.astro';
       var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
       var q = document.getElementById('sq'), res = document.getElementById('sres'), count = document.getElementById('scount');
       var empty = document.getElementById('sempty'), ideas = document.getElementById('sideas'), data = null;
-      var order = { Pairing: 0, Cheese: 1, 'Wine style': 1, Page: 2, Article: 3, Place: 3, 'Label term': 4, Producer: 5 };
+      var order = { Guide: 0, Pairing: 0, Cheese: 1, 'Wine style': 1, Page: 2, Article: 3, Place: 3, 'Label term': 4, Producer: 5 };
       function run() {
         var t = norm(q.value), words = t ? t.split(' ') : [];
         ideas.hidden = !!t; res.innerHTML = ''; empty.hidden = true; count.textContent = '';

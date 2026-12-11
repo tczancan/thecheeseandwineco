@@ -4,6 +4,8 @@
 import { cheeses, wines } from './catalogue.js';
 import { pairings } from './pairings.js';
 import { producers, wineCategories, cheeseCategories } from './producers.js';
+import { guides } from './guides.js';
+const guideFor = (id) => { const g = guides.find((x) => x.id === id || (x.id === 'gorgonzola' && id.startsWith('gorgonzola'))); return g ? `/cheese/${g.slug}/` : null; };
 
 export const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -46,7 +48,7 @@ export function lookupData() {
   const cheeseOut = cheeses.map((c) => {
     const [words, closest] = cheeseWords[c.id] || [[norm(c.name)], []];
     return {
-      type: 'cheese', id: c.id, name: c.name, milk: c.milk, note: c.note, country: c.country,
+      type: 'cheese', guide: guideFor(c.id), id: c.id, name: c.name, milk: c.milk, note: c.note, country: c.country,
       style: cheeseCategories[c.cat], words: [norm(c.name), ...words.map(norm)], closest: closest.map(norm),
       wines: c.wines.map((w) => { const x = wines.find((y) => y.id === w); return { id: x.id, name: x.name, au: x.au, it: x.it, world: x.world, note: x.note }; }),
       pairings: [c.pairing, c.alt].filter(Boolean).map(pairingTitle).filter(Boolean),

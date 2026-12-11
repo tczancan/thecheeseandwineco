@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import { guides } from '../../data/guides.js';
+---
+<Base title="Cheese guides" description="Where each cheese comes from, what goes into it, how to keep it and what to pour with it, checked against the consortium or regulator." tint="sage">
+  <div class="band"><div class="wrap" style="padding:56px 24px 48px">
+    <p class="kicker">Cheese guides</p>
+    <h1>Know your cheese, <em>then</em> pour.</h1>
+    <p style="max-width:40em;font-size:1.15rem">Where it comes from, what goes into it, how to keep it and what to pour. Every fact is checked against the consortium or the regulator, and linked.</p>
+  </div></div>
+  <section class="wrap section">
+    <div class="grid">
+      {guides.map((g) => (
+        <a class={`card t-${g.tint}`} href={`/cheese/${g.slug}/`}><span class="meta">{g.kicker}</span><h3>{g.name}</h3><p class="line">{g.intro}</p></a>
+      ))}
+    </div>
+    <p class="small" style="margin-top:20px">More guides are on the way. Want one? <a href="/ask/">Ask The Board</a>.</p>
+  </section>
+</Base>
