@@ -22,7 +22,11 @@ const six = pairings.slice(0, 6);
         <Signup source="home-hero" variant="hero" />
         <p class="hero-links"><a href="/play/pair-or-swap/">Play Pair or swap →</a> <a href="/tools/what-goes-with/">What goes with…? →</a> <a href="/tools/board-builder/?s=summer">Build a Christmas board →</a></p>
       </div>
-      <img class="lockup" src="/brand/lockup_dark.webp" alt="" width="360" height="532" />
+      <figure class="hero-photos">
+        <div class="hero-ph hp1"><img src="/photos/191-800.webp" alt="Barossa Valley shiraz with a glass of red" width="899" height="1600" fetchpriority="high" /><span class="hp-tag">Australia, now</span></div>
+        <div class="hero-ph hp2"><img src="/photos/022-800.webp" alt="Prosciutto and Parmigiano Reggiano with a glass of red" width="1200" height="1600" /><span class="hp-tag">Italy, next</span></div>
+        <figcaption>Barossa Valley and Emilia-Romagna · Photos: The Cheese &amp; Wine Co</figcaption>
+      </figure>
     </section>
   </div>
 
@@ -33,31 +37,6 @@ const six = pairings.slice(0, 6);
       <a class="door t-med" href="/tools/what-goes-with/"><span class="meta">I’ve got a cheese or a bottle</span><strong>What goes with it?</strong><span>Type what’s in your fridge or your glass, and we’ll match it.</span></a>
       <div class="door t-sage"><span class="meta">I want to learn</span><strong>Get the inside story</strong><span><a href="/cheese/">Cheese guides</a> · <a href="/tools/label-decoder/">Decode a label</a> · <a href="/journal/">Read the Journal</a> · <a href="/play/which-cheese-are-you/">Which cheese are you?</a></span></div>
     </div>
-  </section>
-
-  <section class="wrap section">
-    <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px">
-      <div><p class="kicker">The Love List</p><h2 style="margin:0">Only love here.</h2>
-        <p style="margin:.4em 0 0;max-width:40em">The wineries, cheesemakers, restaurants and shops our readers love most, ranked by how many of them recommend each one.</p></div>
-      <a class="btn" href="/love-list/#recommend">Recommend one you love</a>
-    </div>
-    <ol class="love-preview" id="home-love"><li class="small">Loading the love…</li></ol>
-    <p style="margin-top:14px"><a href="/love-list/">See the whole Love List →</a></p>
-    <script is:inline>
-      (function () {
-        var el = document.getElementById('home-love');
-        var labels = { winery: 'Winery', cheesemaker: 'Cheesemaker', restaurant: 'Restaurant', shop: 'Shop', experience: 'Experience', wine: 'Wine', cheese: 'Cheese' };
-        function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-        fetch('/api/love/list').then(function (r) { return r.json(); }).then(function (d) {
-          var it = (d.items || []).slice(0, 6);
-          if (!it.length) { el.innerHTML = '<li><a href="/love-list/#recommend"><strong>Be the first to recommend somewhere you love.</strong></a></li>'; return; }
-          el.innerHTML = it.map(function (x) {
-            var where = [x.town, x.country].filter(Boolean).join(', ');
-            return '<li><a href="/love-list/#love-' + x.id + '"><p class="kicker">' + esc(labels[x.kind] || x.kind) + ' · ' + esc(where) + '</p><strong>' + esc(x.name) + '</strong><span>♥ ' + x.loves + (x.loves === 1 ? ' reader loves this' : ' readers love this') + '</span></a></li>';
-          }).join('');
-        }).catch(function () { el.innerHTML = ''; });
-      })();
-    </script>
   </section>
 
   <section class="wrap section" style="padding-top:0">
@@ -79,15 +58,6 @@ const six = pairings.slice(0, 6);
   </section>
 
   <section class="wrap section" style="padding-top:0">
-    <div class="grid">
-      <a class="card t-blush" href="/tools/board-builder/" style="min-height:200px"><span class="meta">New · Board Builder</span><h3>Who’s coming? We’ll build the board.</h3><p class="line">Cheeses, quantities, extras and the wines to pour, Christmas boards included.</p></a>
-      <a class="card t-sage" href="/tools/find-your-match/" style="min-height:200px"><span class="meta">New · Find your match</span><h3>Your cheese, your wine, and who makes the best.</h3><p class="line">Five questions, and award-winning producers from around the world.</p></a>
-      <a class="card t-blush" href="/pair-along/" style="min-height:200px"><span class="meta">Pair-along · December</span><h3>Try it, rate it, read the verdict.</h3><p class="line">One pairing a month, tasted at home by readers everywhere.</p></a>
-      <a class="card t-med" href="/places/" style="min-height:200px"><span class="meta">New · Places</span><h3>Go and see it made.</h3><p class="line">Dairies, cellars, markets and wine regions to visit, from Tasmania to Tokaj.</p></a>
-    </div>
-  </section>
-
-  <section class="wrap section" style="padding-top:0">
     <p class="kicker">From the journal</p>
     <div class="grid">
       {posts.slice(0, 3).map((a) => (
@@ -98,6 +68,31 @@ const six = pairings.slice(0, 6);
         </a>
       ))}
     </div>
+  </section>
+
+  <section class="wrap section" style="padding-top:0">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+      <div><p class="kicker">The Love List</p><h2 style="margin:0">Only love here.</h2>
+        <p style="margin:.4em 0 0;max-width:40em">The wineries, cheesemakers, restaurants and shops our readers love most, ranked by how many of them recommend each one.</p></div>
+      <a class="btn" href="/love-list/#recommend">Recommend one you love</a>
+    </div>
+    <ol class="love-preview" id="home-love"><li class="small">Loading the love…</li></ol>
+    <p style="margin-top:14px"><a href="/love-list/">See the whole Love List →</a></p>
+    <script is:inline>
+      (function () {
+        var el = document.getElementById('home-love');
+        var labels = { winery: 'Winery', cheesemaker: 'Cheesemaker', restaurant: 'Restaurant', shop: 'Shop', experience: 'Experience', wine: 'Wine', cheese: 'Cheese' };
+        function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+        fetch('/api/love/list').then(function (r) { return r.json(); }).then(function (d) {
+          var it = (d.items || []).slice(0, 6);
+          if (!it.length) { el.innerHTML = '<li class="love-empty"><a href="/love-list/#recommend"><p class="kicker">Your turn</p><strong>Which winery, cheesemaker or deli do you love?</strong><span>Recommend it in 30 seconds →</span></a></li>'; return; }
+          el.innerHTML = it.map(function (x) {
+            var where = [x.town, x.country].filter(Boolean).join(', ');
+            return '<li><a href="/love-list/#love-' + x.id + '"><p class="kicker">' + esc(labels[x.kind] || x.kind) + ' · ' + esc(where) + '</p><strong>' + esc(x.name) + '</strong><span>♥ ' + x.loves + (x.loves === 1 ? ' reader loves this' : ' readers love this') + '</span></a></li>';
+          }).join('');
+        }).catch(function () { el.innerHTML = ''; });
+      })();
+    </script>
   </section>
 
   <section class="wrap section" style="padding-top:0">

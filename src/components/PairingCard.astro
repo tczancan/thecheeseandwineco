@@ -1,12 +1,15 @@
 ---
+import { cardPhoto } from '../data/cardphotos.js';
 const { p } = Astro.props;
+const ph = cardPhoto(p.slug);
 ---
 <article class={`card t-${p.tint} pcard`}
    data-slug={p.slug} data-home={p.wineCountry === 'Australia' || p.wineCountry === 'Italy' ? p.wineCountry : 'World'} data-style={p.wineStyle} data-milk={p.milk}>
+  <div class="pcard-ph">{ph ? <img src={ph.src} alt={ph.alt} width="800" height="600" loading="lazy" decoding="async" /> : <img class="pcard-mark" src="/brand/mark_dark.webp" alt="" width="64" height="62" loading="lazy" />}</div>
   <span class="meta">{p.wineRegion}</span>
   <h3><a class="card-link" href={`/pairing-index/${p.slug}/`}>{p.wine} <em>with</em> {p.cheese}</a></h3>
   <p class="line">{p.line}</p>
-  <p class="score" data-score={p.slug}>Be one of the first to rate it</p>
+  <p class="score" data-score={p.slug}></p>
   <div class="qv" data-slug={p.slug} role="group" aria-label={`Rate ${p.wine} with ${p.cheese}`}>
     <button type="button" data-v="love">Love it</button>
     <button type="button" data-v="fine">It’s fine</button>
