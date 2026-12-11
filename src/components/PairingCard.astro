@@ -5,7 +5,9 @@ const ph = cardPhoto(p.slug);
 ---
 <article class={`card t-${p.tint} pcard`}
    data-slug={p.slug} data-home={p.wineCountry === 'Australia' || p.wineCountry === 'Italy' ? p.wineCountry : 'World'} data-style={p.wineStyle} data-milk={p.milk}>
-  <div class="pcard-ph">{ph ? <img src={ph.src} alt={ph.alt} width="800" height="600" loading="lazy" decoding="async" /> : <img class="pcard-mark" src="/brand/mark_dark.webp" alt="" width="64" height="62" loading="lazy" />}</div>
+  {ph
+    ? <div class="pcard-ph"><img src={ph.src} alt={ph.alt} width="800" height="600" loading="lazy" decoding="async" /></div>
+    : <div class="pcard-ph pcard-type" aria-hidden="true"><span class="pt-grape">{p.grape}</span><em>with</em><span class="pt-cheese">{p.cheeseStyle.toLowerCase()}, {p.milk.toLowerCase()}’s milk</span><img class="pcard-mark" src="/brand/mark_dark.webp" alt="" width="40" height="39" loading="lazy" /></div>}
   <span class="meta">{p.wineRegion}</span>
   <h3><a class="card-link" href={`/pairing-index/${p.slug}/`}>{p.wine} <em>with</em> {p.cheese}</a></h3>
   <p class="line">{p.line}</p>

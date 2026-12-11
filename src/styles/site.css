@@ -452,3 +452,9 @@ a.door:hover { transform: translateY(-3px); color: inherit; }
 .age-gate { background: rgba(251,247,245,.55); backdrop-filter: blur(10px) saturate(.9); -webkit-backdrop-filter: blur(10px) saturate(.9); }
 .age-card { background: var(--paper); box-shadow: 0 24px 70px rgba(57,55,56,.22); border-top: 8px solid var(--blush); padding: 32px 28px; }
 .age-card h2 { font-size: 1.6rem; }
+/* Type-only card top: used when no photo shows this pairing's actual cheese or wine (11 Dec 2026). */
+.pcard-type { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding: 22px 26px; position: relative; text-align: left; }
+.pcard-type .pt-grape { font-family: 'Jost', sans-serif; font-weight: 600; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.05; color: var(--accent, #393738); }
+.pcard-type em { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.05rem; color: #393738; }
+.pcard-type .pt-cheese { font-family: 'Jost', sans-serif; font-weight: 600; font-size: 1.05rem; letter-spacing: .02em; color: #393738; }
+.pcard-type img.pcard-mark { position: absolute; right: 18px; bottom: 16px; width: 40px; opacity: .25; }
