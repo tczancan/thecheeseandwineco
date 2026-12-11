@@ -38,7 +38,7 @@ const { source = 'site', variant = 'box', heading = 'Get The Board', text = 'One
           var a = document.createElement('a'); a.href = f.dataset.gift; a.textContent = 'Download ' + f.dataset.giftName + ' (PDF)'; a.setAttribute('download', '');
           msg.appendChild(document.createTextNode(' ')); msg.appendChild(a);
         }
-        if (r.ok) f.reset();
+        if (r.ok) { f.reset(); try { localStorage.setItem('tcwc-sub', '1'); } catch (e) {} }
       } catch (err) { msg.textContent = 'Something went wrong. Try again?'; }
       btn.disabled = false;
     });

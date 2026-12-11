@@ -1,0 +1,49 @@
+<script is:inline>
+  // Reader ratings: the big box on pairing pages (.vote) and the one-tap row on pairing cards (.qv).
+  // One vote per person per pairing (the Worker keeps the first vote per connection).
+  (function () {
+    var LABEL = { love: 'Love it', fine: 'It’s fine', swap: 'I’d swap it' };
+    function voted(slug) { try { return localStorage.getItem('tcwc-vote-' + slug); } catch (e) { return null; } }
+    function remember(slug, v) { try { localStorage.setItem('tcwc-vote-' + slug, v); } catch (e) {} }
+    function pct(n, t) { return Math.round(100 * n / t); }
+    async function send(slug, v) {
+      var r = await fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug, vote: v }) });
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Could not save your vote.');
+      remember(slug, v); return d;
+    }
+    function nudge() {
+      var n = document.getElementById('vote-nudge'); if (!n) return;
+      try { if (localStorage.getItem('tcwc-sub') || sessionStorage.getItem('tcwc-nudge-closed')) return; } catch (e) {}
+      n.hidden = false;
+    }
+    var close = document.querySelector('#vote-nudge .nudge-close');
+    if (close) close.addEventListener('click', function () {
+      document.getElementById('vote-nudge').hidden = true;
+      try { sessionStorage.setItem('tcwc-nudge-closed', '1'); } catch (e) {}
+    });
+    window.tcwcVote = { voted: voted, send: send, nudge: nudge, pct: pct, LABEL: LABEL };
+
+    // One-tap row on cards
+    document.querySelectorAll('.qv').forEach(function (row) {
+      var slug = row.dataset.slug;
+      function done(v, msg) {
+        row.querySelectorAll('button').forEach(function (b) { b.disabled = true; b.classList.toggle('on', b.dataset.v === v); });
+        if (msg) { var s = row.parentNode.querySelector('.score'); if (s) s.textContent = msg; }
+      }
+      var v0 = voted(slug); if (v0) done(v0);
+      row.addEventListener('click', async function (e) {
+        var v = e.target.dataset && e.target.dataset.v; if (!v || voted(slug)) return;
+        done(v, 'Saving your vote…');
+        try {
+          var d = await send(slug, v);
+          done(v, 'Thanks! ' + pct(d.love, d.total) + '% of ' + d.total + (d.total === 1 ? ' reader' : ' readers') + ' love it');
+          nudge();
+        } catch (err) {
+          row.querySelectorAll('button').forEach(function (b) { b.disabled = false; b.classList.remove('on'); });
+          var s = row.parentNode.querySelector('.score'); if (s) s.textContent = err.message || 'Could not save your vote.';
+        }
+      });
+    });
+  })();
+</script>

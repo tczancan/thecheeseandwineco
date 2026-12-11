@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import VoteNudge from '../components/VoteNudge.astro';
 import PairingCard from '../components/PairingCard.astro';
 import Signup from '../components/Signup.astro';
 import Scores from '../components/Scores.astro';
@@ -40,5 +41,6 @@ const p = pairings.find((x) => x.slug === now.slug);
   )}
 
   <section class="wrap section"><Signup source="pair-along" heading="Get the verdict" text="The results of every pair-along, and next month's pairing, land in The Board first." /></section>
+  <VoteNudge mode="float" source="vote:pair-along" />
   <Scores />
 </Base>
