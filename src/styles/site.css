@@ -255,3 +255,31 @@ ol.clean { padding-left: 1.2em; } ol.clean li { margin-bottom: 12px; }
 .love-preview .kicker { margin: 0 0 4px; }
 .love-preview strong { font-size: 1.1rem; display: block; }
 .love-preview span { font-size: .85rem; opacity: .8; }
+
+/* Ratings first (11 Dec 2026): verdict box under the title, one-tap rating on cards, sign-up after a vote */
+.pair-hero + .vote, .narrow > .vote:first-child { margin-top: -36px; position: relative; }
+.vote-q { font-size: 1.5rem; margin: .3em 0 0; }
+.vote-next { margin: 14px 0 0; }
+.vote-next .btn { white-space: normal; }
+.vote-small { font-size: .8rem; color: var(--muted); margin: 12px 0 0; }
+.vote-nudge { background: var(--paper); border-radius: 18px; }
+.vote-nudge-inline { margin: -16px 0 32px; padding: 4px 0 0; }
+.vote-nudge-inline .signup-hero { margin-top: 10px; max-width: none; background: #fff; }
+.vote-nudge-float { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; max-width: 560px; margin: 0 auto; padding: 18px 20px 6px; box-shadow: 0 10px 40px rgba(57,55,56,.22); max-height: 80vh; overflow: auto; }
+.vote-nudge-float .signup-hero { margin-top: 6px; padding: 0; background: transparent; }
+.nudge-title { font-weight: 600; font-size: 1.1rem; margin: 0 28px 4px 0; }
+.nudge-title em { font-family: var(--serif); font-weight: 400; }
+.nudge-text { font-size: .92rem; margin: 0; }
+.vote-nudge .signup-offer { font-size: .92rem; }
+.nudge-close { position: absolute; top: 8px; right: 10px; border: 0; background: transparent; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--ink); padding: 6px; }
+.pcard { position: relative; }
+.pcard .card-link { text-decoration: none; }
+.pcard .card-link::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
+.qv { position: relative; z-index: 1; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.qv button { border: 1.5px solid var(--ink); background: rgba(255,255,255,.55); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 500 .85rem var(--sans); cursor: pointer; }
+.qv button:hover:not(:disabled), .qv button.on { background: var(--ink); color: #fff; }
+.qv button:disabled:not(.on) { opacity: .45; cursor: default; }
+@media (max-width: 760px) {
+  .hero .lockup { display: none; }
+  .pair-hero { padding-top: 32px; padding-bottom: 56px; }
+}

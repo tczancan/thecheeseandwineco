@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import PairingCard from '../../components/PairingCard.astro';
 import Scores from '../../components/Scores.astro';
+import VoteNudge from '../../components/VoteNudge.astro';
 import Photo from '../../components/Photo.astro';
 import StockPhoto from '../../components/StockPhoto.astro';
 import { pairingStock } from '../../data/stock.js';
@@ -12,6 +13,9 @@ export function getStaticPaths() {
 const { p } = Astro.props;
 // Our own photos, where we have a fitting one.
 const pic = { 'chianti-classico-pecorino-toscano': 58, 'langhe-nebbiolo-parmigiano-reggiano': 25, 'lambrusco-parmigiano-reggiano': 24, 'central-otago-pinot-gruyere': 186 }[p.slug];
+// The order readers are offered the next pairing to rate: the rest of the Index, starting after this one.
+const i = pairings.findIndex((x) => x.slug === p.slug);
+const queue = [...pairings.slice(i + 1), ...pairings.slice(0, i)].map((x) => ({ s: x.slug, t: `${x.wine} with ${x.cheese}` }));
 const related = pairings.filter((x) => x.slug !== p.slug && (x.wineStyle === p.wineStyle || x.milk === p.milk)).slice(0, 3);
 ---
 <Base title={`${p.wine} with ${p.cheese}`} description={`${p.line} ${p.why}`} tint={p.tint}>
@@ -21,9 +25,25 @@ const related = pairings.filter((x) => x.slug !== p.slug && (x.wineStyle === p.w
     <p style="font-size:1.2rem;margin:0" class="it">{p.line}</p>
   </section></div>
 
+  <section class="narrow">
+    <div class="vote" id="vote" data-slug={p.slug} data-queue={JSON.stringify(queue)}>
+      <p class="kicker" style="margin:0">Your verdict</p>
+      <h2 class="vote-q">Would you pair it?</h2>
+      <div class="vote-btns">
+        <button class="btn btn-ghost" data-v="love">Love it</button>
+        <button class="btn btn-ghost" data-v="fine">It’s fine</button>
+        <button class="btn btn-ghost" data-v="swap">I’d swap it</button>
+      </div>
+      <div class="vote-result" aria-live="polite"></div>
+      <p class="vote-next" hidden></p>
+      <p class="vote-small">One vote per person. Votes are anonymous. <a href="#why">Why it works ↓</a></p>
+    </div>
+    <VoteNudge source={`vote:${p.slug}`} />
+  </section>
+
   <section class="narrow section-sm">
     {pic ? <Photo n={pic} cls="pair-photo" eager /> : pairingStock[p.slug] && <StockPhoto k={pairingStock[p.slug]} cls="pair-photo" eager />}
-    <h2 style="font-size:1.4rem">Why it works</h2>
+    <h2 id="why" style="font-size:1.4rem">Why it works</h2>
     <p>{p.why}</p>
     <dl class="pair-facts">
       <div>
@@ -40,18 +60,6 @@ const related = pairings.filter((x) => x.slug !== p.slug && (x.wineStyle === p.w
       </div>
     </dl>
     <p><strong>Good to know:</strong> {p.tip}</p>
-
-    <div class="vote" id="vote" data-slug={p.slug}>
-      <p class="kicker" style="margin:0">Your verdict</p>
-      <h2 style="font-size:1.5rem;margin:.3em 0 0">Would you pair it?</h2>
-      <div class="vote-btns">
-        <button class="btn btn-ghost" data-v="love">Love it</button>
-        <button class="btn btn-ghost" data-v="fine">It’s fine</button>
-        <button class="btn btn-ghost" data-v="swap">I’d swap it</button>
-      </div>
-      <div class="vote-result" aria-live="polite"></div>
-      <p style="font-size:.8rem;color:var(--muted);margin:10px 0 0">One vote per person. Votes are anonymous.</p>
-    </div>
 
     {p.sources.length > 0 && (
       <div class="sources"><strong>Facts checked against</strong><ul>
@@ -70,25 +78,41 @@ const related = pairings.filter((x) => x.slug !== p.slug && (x.wineStyle === p.w
   <Scores />
   <script is:inline>
     (function () {
-      var box = document.getElementById('vote'), slug = box.dataset.slug, out = box.querySelector('.vote-result');
+      var V = window.tcwcVote, box = document.getElementById('vote'), slug = box.dataset.slug;
+      var out = box.querySelector('.vote-result'), next = box.querySelector('.vote-next');
+      var queue = JSON.parse(box.dataset.queue || '[]');
       function show(d) {
         if (!d || !d.total) { out.textContent = 'Be the first to rate it.'; return; }
-        var pct = function (n) { return Math.round(100 * n / d.total); };
+        var pct = function (n) { return V.pct(n, d.total); };
         out.innerHTML = '<div>' + pct(d.love) + '% love it</div><div class="bar"><span style="width:' + pct(d.love) + '%"></span></div>' +
           '<div>' + pct(d.fine) + '% think it’s fine · ' + pct(d.swap) + '% would swap it · ' + d.total + (d.total === 1 ? ' rating' : ' ratings') + '</div>';
       }
-      var voted = null; try { voted = localStorage.getItem('tcwc-vote-' + slug); } catch (e) {}
-      function lock(v) { box.querySelectorAll('button').forEach(function (b) { b.disabled = true; if (b.dataset.v === v) b.className = 'btn'; else b.className = 'btn btn-ghost'; }); }
-      if (voted) lock(voted);
+      function offerNext() {
+        var n = queue.find(function (q) { return !V.voted(q.s); });
+        next.textContent = '';
+        if (n) {
+          var a = document.createElement('a'); a.className = 'btn'; a.href = '/pairing-index/' + n.s + '/#vote';
+          a.textContent = 'Rate the next one: ' + n.t + ' →';
+          next.appendChild(a);
+        } else {
+          next.textContent = 'You’ve rated every pairing in the Index. Grazie! ';
+          var s = document.createElement('a'); s.href = '/pairing-index/#suggest'; s.textContent = 'Suggest the next one';
+          next.appendChild(s);
+        }
+        next.hidden = false;
+      }
+      function lock(v) { box.querySelectorAll('.vote-btns button').forEach(function (b) { b.disabled = true; b.className = b.dataset.v === v ? 'btn' : 'btn btn-ghost'; }); }
+      var mine = V.voted(slug);
+      if (mine) { lock(mine); offerNext(); }
       fetch('/api/scores?slug=' + slug).then(function (r) { return r.json(); }).then(show).catch(function () {});
       box.addEventListener('click', async function (e) {
-        var v = e.target.dataset && e.target.dataset.v; if (!v || voted) return;
-        lock(v); voted = v;
-        try {
-          var r = await fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug, vote: v }) });
-          var d = await r.json(); try { localStorage.setItem('tcwc-vote-' + slug, v); } catch (e) {}
-          if (r.ok) show(d); else out.textContent = d.error || 'Could not save your vote.';
-        } catch (err) { out.textContent = 'Could not save your vote. Try again later.'; }
+        var v = e.target.dataset && e.target.dataset.v; if (!v || V.voted(slug)) return;
+        lock(v); out.textContent = 'Saving your vote…';
+        try { show(await V.send(slug, v)); offerNext(); V.nudge(); }
+        catch (err) {
+          out.textContent = err.message || 'Could not save your vote. Try again later.';
+          box.querySelectorAll('.vote-btns button').forEach(function (b) { b.disabled = false; b.className = 'btn btn-ghost'; });
+        }
       });
     })();
   </script>

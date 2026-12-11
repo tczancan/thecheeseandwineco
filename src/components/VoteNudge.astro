@@ -1,0 +1,12 @@
+---
+// Shown once someone has voted, unless they've already joined The Board or closed it this session.
+// mode="inline" sits in the page (pairing pages); mode="float" slides up from the bottom (Index, home).
+import Signup from './Signup.astro';
+const { source, mode = 'inline' } = Astro.props;
+---
+<div id="vote-nudge" class={`vote-nudge vote-nudge-${mode}`} hidden>
+  {mode === 'float' && <button type="button" class="nudge-close" aria-label="Close">×</button>}
+  <p class="nudge-title">Thanks for voting. Want more <em>to</em> rate?</p>
+  <p class="nudge-text">The Board brings new pairings every week, and the readers’ favourites each month.</p>
+  <Signup source={source} variant="hero" />
+</div>

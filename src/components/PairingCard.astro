@@ -1,10 +1,15 @@
 ---
 const { p } = Astro.props;
 ---
-<a class={`card t-${p.tint} pcard`} href={`/pairing-index/${p.slug}/`}
+<article class={`card t-${p.tint} pcard`}
    data-slug={p.slug} data-home={p.wineCountry === 'Australia' || p.wineCountry === 'Italy' ? p.wineCountry : 'World'} data-style={p.wineStyle} data-milk={p.milk}>
   <span class="meta">{p.wineRegion}</span>
-  <h3>{p.wine} <em>with</em> {p.cheese}</h3>
+  <h3><a class="card-link" href={`/pairing-index/${p.slug}/`}>{p.wine} <em>with</em> {p.cheese}</a></h3>
   <p class="line">{p.line}</p>
   <p class="score" data-score={p.slug}>Be one of the first to rate it</p>
-</a>
+  <div class="qv" data-slug={p.slug} role="group" aria-label={`Rate ${p.wine} with ${p.cheese}`}>
+    <button type="button" data-v="love">Love it</button>
+    <button type="button" data-v="fine">It’s fine</button>
+    <button type="button" data-v="swap">I’d swap it</button>
+  </div>
+</article>

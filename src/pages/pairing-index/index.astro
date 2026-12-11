@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import VoteNudge from '../../components/VoteNudge.astro';
 import PairingCard from '../../components/PairingCard.astro';
 import Suggest from '../../components/Suggest.astro';
 import Scores from '../../components/Scores.astro';
@@ -33,6 +34,7 @@ const styles = [...new Set(pairings.map((p) => p.wineStyle))];
   </section>
 
   <section class="wrap section"><Signup source="index" heading="New pairings every week" text="Get The Board and you’ll see new pairings before they hit the Index, plus the readers’ top-rated pick each month." /></section>
+  <VoteNudge mode="float" source="vote:index" />
   <Scores />
   <script is:inline>
     (function () {

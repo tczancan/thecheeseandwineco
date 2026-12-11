@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import VoteNudge from '../../components/VoteNudge.astro';
 import PairingCard from '../../components/PairingCard.astro';
 import Scores from '../../components/Scores.astro';
 import Photo from '../../components/Photo.astro';
@@ -114,6 +115,7 @@ const others = placeCountries.filter((c) => c !== country);
     <p class="small">Opening times and prices change, so we don’t list them. Please check the official site before you go.</p>
   </section>
 
+  <VoteNudge mode="float" source="vote:places" />
   <Scores />
   <script is:inline>
     (function () {

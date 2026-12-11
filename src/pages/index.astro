@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import VoteNudge from '../components/VoteNudge.astro';
 import PairingCard from '../components/PairingCard.astro';
 import Signup from '../components/Signup.astro';
 import Scores from '../components/Scores.astro';
@@ -21,7 +22,7 @@ const six = pairings.slice(0, 6);
         <Signup source="home-hero" variant="hero" />
         <p class="hero-links"><a href="/love-list/">See the Love List →</a> <a href="/tools/board-builder/?s=summer">Build a Christmas board →</a></p>
       </div>
-      <img class="lockup" src="/brand/lockup_dark.webp" alt="The Cheese & Wine Co" width="360" height="532" />
+      <img class="lockup" src="/brand/lockup_dark.webp" alt="" width="360" height="532" />
     </section>
   </div>
 
@@ -104,5 +105,6 @@ const six = pairings.slice(0, 6);
   </section>
 
   <section class="wrap section" style="padding-top:0"><Signup source="home-bottom" /></section>
+  <VoteNudge mode="float" source="vote:home" />
   <Scores />
 </Base>
