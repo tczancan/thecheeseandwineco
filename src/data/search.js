@@ -9,6 +9,8 @@ import { wineWords, cheeseWords, norm } from './lookup.js';
 const pages = [
   ['The Pairing Index', '/pairing-index/', 'pairings rated by readers index'],
   ['Pair or swap: the pairing game', '/play/pair-or-swap/', 'game play swipe rate fun'],
+  ['Which cheese are you? (quiz)', '/play/which-cheese-are-you/', 'personality quiz fun share'],
+  ['Your tasting passport', '/play/passport/', 'stamps badges progress rated'],
   ['What goes with…?', '/tools/what-goes-with/', 'lookup match what to drink with cheese what cheese with wine'],
   ['Board Builder', '/tools/board-builder/', 'cheese board platter grazing how much cheese per person christmas party hosting'],
   ['Find your match', '/tools/find-your-match/', 'quiz questions match taste'],

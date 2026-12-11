@@ -1,0 +1,97 @@
+---
+import Base from '../../layouts/Base.astro';
+import Signup from '../../components/Signup.astro';
+import { cheeses, wines } from '../../data/catalogue.js';
+import { pairings, tints } from '../../data/pairings.js';
+// A personality quiz, for fun. Results are six cheeses from our catalogue; the "why" lines are playful, not facts.
+const types = {
+  brie: { tint: 'med', line: 'Soft-hearted and easy to love.', about: 'You make everyone feel at home, and nobody has a bad word to say about you. Gentle on the outside, quietly rich on the inside.' },
+  parmigiano: { tint: 'sage', line: 'A classic who only gets better.', about: 'Reliable, a little bit grand, and you go with absolutely everything. People call you when it matters.' },
+  goat: { tint: 'med', line: 'Bright, zesty and full of ideas.', about: 'You bring the energy, the new plans and the sunshine. Fresh is your signature, and tang is your charm.' },
+  'gorgonzola-dolce': { tint: 'lilac', line: 'Sweet, with a streak of mischief.', about: 'Creamy and kind, with just enough edge to keep things interesting. People never quite forget meeting you.' },
+  taleggio: { tint: 'sage', line: 'Big first impression, soft heart.', about: 'You arrive loudly and you’re a softie underneath. Those who get past the rind are friends for life.' },
+  comte: { tint: 'blush', line: 'Patient, deep and worth the wait.', about: 'You take your time and you think things through. There are more layers to you than anyone expects.' },
+};
+const results = Object.fromEntries(Object.entries(types).map(([id, t]) => {
+  const c = cheeses.find((x) => x.id === id);
+  const w = wines.find((x) => x.id === c.wines[0]);
+  const p = pairings.find((x) => x.slug === c.pairing);
+  return [id, { ...t, name: c.name, note: c.note, wine: w.name, wineEx: `${w.au} from Australia, ${w.it} from Italy, or ${w.world}`, pairing: p ? { slug: p.slug, title: `${p.wine} with ${p.cheese}` } : null, bg: tints[t.tint].bg, accent: tints[t.tint].accent }];
+}));
+const questions = [
+  { q: 'Your ideal Saturday?', a: [['A long lunch with everyone I love', ['brie', 'parmigiano']], ['Trying the new place everyone’s talking about', ['goat', 'gorgonzola-dolce']], ['A slow walk, a good book, no plans', ['comte', 'brie']], ['Something loud: a market, a festival, a road trip', ['taleggio', 'goat']]] },
+  { q: 'Pick a holiday.', a: [['A villa in Toscana', ['parmigiano', 'brie']], ['A Greek island, all whitewash and sea', ['goat', 'brie']], ['A cabin in the mountains', ['comte', 'taleggio']], ['A city I’ve never been to', ['gorgonzola-dolce', 'taleggio']]] },
+  { q: 'Your friends would call you…', a: [['The kind one', ['brie', 'gorgonzola-dolce']], ['The dependable one', ['parmigiano', 'comte']], ['The fun one', ['goat', 'taleggio']], ['The surprising one', ['gorgonzola-dolce', 'comte']]] },
+  { q: 'Pick a soundtrack.', a: [['Jazz on a Sunday', ['comte', 'brie']], ['Opera, the big moments', ['parmigiano', 'taleggio']], ['Summer pop with the windows down', ['goat', 'brie']], ['Something you’ve never heard of', ['gorgonzola-dolce', 'goat']]] },
+  { q: 'At a dinner party, you’re the one who…', a: [['Brings the dessert everyone asks about', ['gorgonzola-dolce', 'brie']], ['Tells the best story', ['taleggio', 'goat']], ['Helps in the kitchen without being asked', ['parmigiano', 'comte']], ['Asks everyone the deep questions', ['comte', 'gorgonzola-dolce']]] },
+  { q: 'Pick a colour.', a: [['Cream', ['brie', 'comte']], ['Gold', ['parmigiano', 'taleggio']], ['Lemon', ['goat', 'parmigiano']], ['Plum', ['gorgonzola-dolce', 'taleggio']]] },
+];
+---
+<Base title="Which cheese are you?" description="Six playful questions, one cheese that’s just like you, and the wine it loves. Share your result." tint="lilac">
+  <div class="band"><div class="wrap pos-head">
+    <p class="kicker">Play · Personality quiz</p>
+    <h1>Which cheese <em>are</em> you?</h1>
+    <p>Six quick questions. No wrong answers, just cheese.</p>
+  </div></div>
+
+  <section class="narrow pos-stage">
+    <div class="wq" id="wq">
+      {questions.map((x, i) => (
+        <fieldset class="wq-q" data-i={i} hidden={i > 0}>
+          <p class="small wq-n">Question {i + 1} of {questions.length}</p>
+          <legend><h2>{x.q}</h2></legend>
+          <div class="wq-a">{x.a.map(([label, ids]) => <button type="button" data-ids={ids.join(',')}>{label}</button>)}</div>
+        </fieldset>
+      ))}
+    </div>
+    <div class="pos-end" id="wq-end" hidden>
+      <p class="kicker">You are</p>
+      <h2 id="wq-name"></h2>
+      <p class="it" id="wq-line" style="font-size:1.2rem"></p>
+      <p id="wq-about"></p>
+      <p id="wq-wine"></p>
+      <div class="pos-end-actions">
+        <button class="btn" id="wq-share">Share my cheese</button>
+        <a class="btn btn-ghost" id="wq-pair" href="/pairing-index/">Rate your pairing</a>
+        <button class="btn btn-ghost" id="wq-again">Play again</button>
+      </div>
+      <p class="small" id="wq-msg" aria-live="polite"></p>
+      <Signup source="play:which-cheese" variant="hero" />
+    </div>
+  </section>
+
+  <script is:inline src="/share-card.js"></script>
+  <script is:inline define:vars={{ results }}>
+    (function () {
+      var qs = document.querySelectorAll('.wq-q'), end = document.getElementById('wq-end'), score = {}, i = 0, res = null;
+      document.getElementById('wq').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-ids]'); if (!b) return;
+        b.dataset.ids.split(',').forEach(function (id, k) { score[id] = (score[id] || 0) + (k === 0 ? 2 : 1); });
+        qs[i].hidden = true; i++;
+        if (i < qs.length) { qs[i].hidden = false; qs[i].querySelector('button').focus({ preventScroll: true }); }
+        else show(Object.keys(score).sort(function (a, b) { return score[b] - score[a]; })[0]);
+      });
+      function show(id) {
+        res = results[id]; end.hidden = false;
+        try { localStorage.setItem('tcwc-cheese-type', id); } catch (e) {}
+        document.getElementById('wq-name').textContent = res.name;
+        document.getElementById('wq-line').textContent = res.line;
+        document.getElementById('wq-about').textContent = res.about;
+        document.getElementById('wq-wine').textContent = 'Your wine: ' + res.wine.toLowerCase() + '. Try ' + res.wineEx + '.';
+        var pa = document.getElementById('wq-pair');
+        if (res.pairing) { pa.href = '/pairing-index/' + res.pairing.slug + '/#vote'; pa.textContent = 'Rate ' + res.pairing.title; } else pa.hidden = true;
+        end.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      document.getElementById('wq-again').addEventListener('click', function () {
+        score = {}; i = 0; end.hidden = true; qs.forEach(function (q, k) { q.hidden = k > 0; }); window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('wq-share').addEventListener('click', async function () {
+        var m = document.getElementById('wq-msg'); m.textContent = 'Making your card…';
+        var blob = await TCWCCard.make({ tint: res.bg, accent: res.accent, kicker: 'Which cheese are you? I’m', title: res.name,
+          sections: [{ heading: res.line, lines: [res.about] }, { heading: 'My wine', lines: [res.wine] }], footer: 'Find yours at' });
+        var r = await TCWCCard.share(blob, 'which-cheese-are-you.png', 'I’m ' + res.name + '! Which cheese are you? ' + location.origin + '/play/which-cheese-are-you/');
+        m.textContent = r === 'downloaded' ? 'Saved. Add it to your Story and tag @thecheeseandwineco.' : r === 'shared' ? 'Shared!' : '';
+      });
+    })();
+  </script>
+</Base>

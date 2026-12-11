@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import { pairings } from '../../data/pairings.js';
+const stamps = pairings.map((p) => ({ s: p.slug, w: p.wine, c: p.cheese, k: p.wineCountry, t: p.tint }));
+const countries = [...new Set(stamps.map((x) => x.k))].sort((a, b) => (a === 'Australia' ? -1 : b === 'Australia' ? 1 : a === 'Italy' ? -1 : b === 'Italy' ? 1 : a.localeCompare(b)));
+---
+<Base title="Your tasting passport" description="Collect a stamp for every pairing you rate, and badges as you travel from Australia to Italy and the world." tint="sage">
+  <div class="band"><div class="wrap pos-head">
+    <p class="kicker">Play · Tasting passport</p>
+    <h1>Your tasting <em>passport</em>.</h1>
+    <p>A stamp for every pairing you rate, and badges as you go. It’s kept on this device only: no account, nothing sent to us.</p>
+  </div></div>
+
+  <section class="wrap section-sm">
+    <div class="pp-summary" id="pp-summary"></div>
+    <h2 class="pp-h">Badges</h2>
+    <ul class="pp-badges" id="pp-badges"></ul>
+    <h2 class="pp-h">Stamps</h2>
+    {countries.map((k) => (
+      <div class="pp-country">
+        <p class="kicker">{k}</p>
+        <div class="pp-stamps">
+          {stamps.filter((x) => x.k === k).map((x) => (
+            <a class={`pp-stamp t-${x.t}`} href={`/pairing-index/${x.s}/#vote`} data-slug={x.s}>
+              <span class="pp-mark" aria-hidden="true"></span>
+              <span class="pp-name">{x.w} <em>with</em> {x.c}</span>
+              <span class="pp-state small">Not yet rated</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
+    <p style="margin-top:28px"><a class="btn" href="/play/pair-or-swap/">Collect stamps faster: play Pair or swap</a></p>
+  </section>
+
+  <script is:inline define:vars={{ stamps }}>
+    (function () {
+      var L = { love: 'You loved it', fine: 'You said it’s fine', swap: 'You’d swap it' };
+      var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      var done = stamps.filter(function (x) { return get('tcwc-vote-' + x.s); });
+      document.querySelectorAll('.pp-stamp').forEach(function (el) {
+        var v = get('tcwc-vote-' + el.dataset.slug); if (!v) return;
+        el.classList.add('on'); el.querySelector('.pp-mark').textContent = v === 'love' ? '♥' : v === 'fine' ? '✓' : '⇄';
+        el.querySelector('.pp-state').textContent = L[v] || 'Rated';
+      });
+      var inK = function (k) { return stamps.filter(function (x) { return x.k === k; }); };
+      var all = function (list) { return list.length && list.every(function (x) { return get('tcwc-vote-' + x.s); }); };
+      var lands = {}; done.forEach(function (x) { lands[x.k] = 1; });
+      var badges = [
+        ['First taste', 'Rate your first pairing', done.length >= 1],
+        ['Five down', 'Rate five pairings', done.length >= 5],
+        ['Sydney side', 'Rate every Australian wine pairing', all(inK('Australia'))],
+        ['Cuore italiano', 'Rate every Italian wine pairing', all(inK('Italy'))],
+        ['Globetrotter', 'Rate pairings from four wine countries', Object.keys(lands).length >= 4],
+        ['Know thyself', 'Find out which cheese you are', !!get('tcwc-cheese-type')],
+        ['The whole Index', 'Rate every pairing', done.length === stamps.length],
+      ];
+      document.getElementById('pp-badges').innerHTML = badges.map(function (b) {
+        return '<li class="' + (b[2] ? 'on' : '') + '"><strong>' + b[0] + '</strong><span>' + (b[2] ? 'Earned' : b[1]) + '</span></li>';
+      }).join('');
+      var got = badges.filter(function (b) { return b[2]; }).length;
+      document.getElementById('pp-summary').innerHTML = '<p><strong>' + done.length + ' of ' + stamps.length + '</strong> stamps · <strong>' + got + ' of ' + badges.length + '</strong> badges</p>' +
+        '<div class="bar"><span style="width:' + Math.round(100 * done.length / stamps.length) + '%"></span></div>' +
+        (get('tcwc-cheese-type') ? '' : '<p class="small"><a href="/play/which-cheese-are-you/">Which cheese are you? Take the quiz →</a></p>');
+    })();
+  </script>
+</Base>
